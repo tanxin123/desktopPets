@@ -274,7 +274,13 @@ public partial class App : Application
             case "size": w?.SetSize(_settings.Size); break;
             case "speed": w?.SetSpeed(_settings.Speed); break;
             case "monitor": w?.SetMonitor(_settings.Monitor); break;
-            case "hotkey": w?.SetHotkey(_settings.ExitHotkey); break;
+            case "hotkey":
+                if (w != null && !w.SetHotkey(_settings.ExitHotkey))
+                {
+                    _settings.ExitHotkey = "Ctrl+Shift+Q";
+                    Notice("退出快捷键", "格式不对，已恢复为 Ctrl+Shift+Q。格式例如 Ctrl+Alt+Q、Ctrl+Shift+F12：至少一个修饰键（Ctrl / Shift / Alt）加一个字母键或 F1~F12。");
+                }
+                break;
             case "feeding": w?.SetFeeding(_settings.FeedingEnabled); break;
             case "hide": w?.SetAutoHide(_settings.AutoHideFullscreen); break;
             case "follow": w?.SetFollow(_settings.FollowMouse); break;

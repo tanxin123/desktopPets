@@ -1309,7 +1309,7 @@ public partial class MainWindow : Window
     }
 
     // 解析形如 Ctrl+Shift+Q / Ctrl+Alt+F12 的快捷键；必须至少一个修饰键加一个普通键，否则回退 Ctrl+Shift+Q
-    public void SetHotkey(string? s)
+    public bool SetHotkey(string? s)
     {
         var vks = new List<int>();
         bool ok = !string.IsNullOrWhiteSpace(s);
@@ -1327,7 +1327,9 @@ public partial class MainWindow : Window
         }
         bool hasMod = vks.Exists(v => v is 0x11 or 0x10 or 0x12);
         bool hasKey = vks.Exists(v => v is not (0x11 or 0x10 or 0x12));
-        _hotVks = ok && hasMod && hasKey ? vks.ToArray() : new[] { 0x11, 0x10, 0x51 };
+        bool valid = ok && hasMod && hasKey;
+        _hotVks = valid ? vks.ToArray() : new[] { 0x11, 0x10, 0x51 };
+        return valid;   // false 表示格式不对，已回退到 Ctrl+Shift+Q
     }
 
     // 刷新率：活动时 16ms，静止 33ms，全屏隐藏 250ms；只在变化时才改定时器
