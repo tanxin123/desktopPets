@@ -23,7 +23,13 @@ public partial class App : Application
     MainWindow? MainWin() =>
         (ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow as MainWindow;
 
-    static string HeaderOf(object? sender) => (sender as NativeMenuItem)?.Header ?? "";
+    // 取菜单项 CommandParameter 里冒号后面的键值，例如 "size:small" -> "small"
+    static string KeyOf(object? sender)
+    {
+        var p = (sender as NativeMenuItem)?.CommandParameter as string ?? "";
+        int i = p.IndexOf(':');
+        return i < 0 ? p : p[(i + 1)..];
+    }
 
     // 保存配置并刷新菜单勾选
     void Commit()
@@ -65,29 +71,28 @@ public partial class App : Application
     // ───────── 大小 / 速度 / 活动范围 / 退出快捷键 ─────────
     void OnPickSize(object? sender, EventArgs e)
     {
-        _settings.Size = HeaderOf(sender) switch { "小" => "small", "大" => "large", _ => "medium" };
+        _settings.Size = KeyOf(sender) switch { "small" => "small", "large" => "large", _ => "medium" };
         MainWin()?.SetSize(_settings.Size);
         Commit();
     }
 
     void OnPickSpeed(object? sender, EventArgs e)
     {
-        _settings.Speed = HeaderOf(sender) switch { "慢速" => "slow", "快速" => "fast", _ => "normal" };
+        _settings.Speed = KeyOf(sender) switch { "slow" => "slow", "fast" => "fast", _ => "normal" };
         MainWin()?.SetSpeed(_settings.Speed);
         Commit();
     }
 
     void OnPickMonitor(object? sender, EventArgs e)
     {
-        string h = HeaderOf(sender);
-        _settings.Monitor = h.StartsWith("显示器 ") && int.TryParse(h["显示器 ".Length..], out int n) ? n : 0;
+        _settings.Monitor = int.TryParse(KeyOf(sender), out int n) && n >= 0 ? n : 0;
         MainWin()?.SetMonitor(_settings.Monitor);
         Commit();
     }
 
     void OnPickHotkey(object? sender, EventArgs e)
     {
-        string h = HeaderOf(sender);
+        string h = KeyOf(sender);
         if (h.Length == 0) return;
         _settings.ExitHotkey = h;
         MainWin()?.SetHotkey(h);
@@ -138,36 +143,35 @@ public partial class App : Application
     {
         foreach (var item in menu.Items.OfType<NativeMenuItem>())
         {
-            switch (item.Header)
+            // 按 CommandParameter 的键值匹配，不依赖显示的中文标题
+            switch (item.CommandParameter as string)
             {
-                case "蜘蛛": item.IsChecked = _settings.Pet == "spider"; break;
-                case "蟑螂": item.IsChecked = _settings.Pet == "roach"; break;
-                case "甲虫": item.IsChecked = _settings.Pet == "beetle"; break;
-                case "蚂蚁": item.IsChecked = _settings.Pet == "ant"; break;
-                case "蜈蚣": item.IsChecked = _settings.Pet == "centipede"; break;
-                case "瓢虫": item.IsChecked = _settings.Pet == "ladybug"; break;
-                case "自定义": item.IsChecked = _settings.Pet == "custom"; break;
-                case "小": item.IsChecked = _settings.Size == "small"; break;
-                case "中": item.IsChecked = _settings.Size == "medium"; break;
-                case "大": item.IsChecked = _settings.Size == "large"; break;
-                case "慢速": item.IsChecked = _settings.Speed == "slow"; break;
-                case "正常": item.IsChecked = _settings.Speed == "normal"; break;
-                case "快速": item.IsChecked = _settings.Speed == "fast"; break;
-                case "所有显示器": item.IsChecked = _settings.Monitor == 0; break;
-                case "显示器 1": item.IsChecked = _settings.Monitor == 1; item.IsVisible = MonitorCount() >= 1; break;
-                case "显示器 2": item.IsChecked = _settings.Monitor == 2; item.IsVisible = MonitorCount() >= 2; break;
-                case "显示器 3": item.IsChecked = _settings.Monitor == 3; item.IsVisible = MonitorCount() >= 3; break;
-                case "启用喂食": item.IsChecked = _settings.FeedingEnabled; break;
-                case "全屏时自动隐藏": item.IsChecked = _settings.AutoHideFullscreen; break;
-                case "跟随鼠标": item.IsChecked = _settings.FollowMouse; break;
-                case "开机自启": item.IsChecked = _settings.AutoStart; break;
-                case "自动检查更新": item.IsChecked = _settings.AutoCheckUpdate; break;
-                case "音效": item.IsChecked = _settings.SoundEnabled; break;
-                case "随CPU占用变速": item.IsChecked = _settings.CpuReact; break;
-                default:
-                    // 退出快捷键的各个预设项，标题就是快捷键本身
-                    if (item.Header is string h && h.Contains('+'))
-                        item.IsChecked = string.Equals(h, _settings.ExitHotkey, StringComparison.OrdinalIgnoreCase);
+                case "pet:spider": item.IsChecked = _settings.Pet == "spider"; break;
+                case "pet:roach": item.IsChecked = _settings.Pet == "roach"; break;
+                case "pet:beetle": item.IsChecked = _settings.Pet == "beetle"; break;
+                case "pet:ant": item.IsChecked = _settings.Pet == "ant"; break;
+                case "pet:centipede": item.IsChecked = _settings.Pet == "centipede"; break;
+                case "pet:ladybug": item.IsChecked = _settings.Pet == "ladybug"; break;
+                case "pet:custom": item.IsChecked = _settings.Pet == "custom"; break;
+                case "size:small": item.IsChecked = _settings.Size == "small"; break;
+                case "size:medium": item.IsChecked = _settings.Size == "medium"; break;
+                case "size:large": item.IsChecked = _settings.Size == "large"; break;
+                case "speed:slow": item.IsChecked = _settings.Speed == "slow"; break;
+                case "speed:normal": item.IsChecked = _settings.Speed == "normal"; break;
+                case "speed:fast": item.IsChecked = _settings.Speed == "fast"; break;
+                case "mon:0": item.IsChecked = _settings.Monitor == 0; break;
+                case "mon:1": item.IsChecked = _settings.Monitor == 1; item.IsVisible = MonitorCount() >= 1; break;
+                case "mon:2": item.IsChecked = _settings.Monitor == 2; item.IsVisible = MonitorCount() >= 2; break;
+                case "mon:3": item.IsChecked = _settings.Monitor == 3; item.IsVisible = MonitorCount() >= 3; break;
+                case "opt:feeding": item.IsChecked = _settings.FeedingEnabled; break;
+                case "opt:hide": item.IsChecked = _settings.AutoHideFullscreen; break;
+                case "opt:follow": item.IsChecked = _settings.FollowMouse; break;
+                case "opt:autostart": item.IsChecked = _settings.AutoStart; break;
+                case "opt:autoupdate": item.IsChecked = _settings.AutoCheckUpdate; break;
+                case "opt:sound": item.IsChecked = _settings.SoundEnabled; break;
+                case "opt:cpu": item.IsChecked = _settings.CpuReact; break;
+                case string k when k.StartsWith("hk:"):
+                    item.IsChecked = string.Equals(k[3..], _settings.ExitHotkey, StringComparison.OrdinalIgnoreCase);
                     break;
             }
             if (item.Menu != null) Apply(item.Menu);
@@ -234,7 +238,7 @@ public partial class App : Application
     // 菜单标题形如“25 分钟后提醒”，取空格前的数字作为分钟数；重新设置会取消上一个提醒
     async void OnPickRemind(object? sender, EventArgs e)
     {
-        if (!int.TryParse(HeaderOf(sender).Split(' ')[0], out int min) || min <= 0) return;
+        if (!int.TryParse(KeyOf(sender), out int min) || min <= 0) return;
         _remindCts?.Cancel();
         var cts = _remindCts = new CancellationTokenSource();
         Notice("定时提醒", $"已设置，{min} 分钟后提醒你。");

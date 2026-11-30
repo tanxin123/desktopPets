@@ -7,65 +7,66 @@
         <FluentTheme />
     </Application.Styles>
 
+    <!-- CommandParameter 存放菜单项的键值，App.axaml.cs 按键值处理勾选和点击，不依赖显示的中文标题 -->
     <TrayIcon.Icons>
         <TrayIcons>
             <TrayIcon Icon="/Assets/spider.png" ToolTipText="桌面宠物">
                 <TrayIcon.Menu>
                     <NativeMenu>
-                        <NativeMenuItem Header="蜘蛛" ToggleType="Radio" Click="OnPickSpider" />
-                        <NativeMenuItem Header="蟑螂" ToggleType="Radio" Click="OnPickRoach" />
-                        <NativeMenuItem Header="甲虫" ToggleType="Radio" Click="OnPickBeetle" />
-                        <NativeMenuItem Header="蚂蚁" ToggleType="Radio" Click="OnPickAnt" />
-                        <NativeMenuItem Header="蜈蚣" ToggleType="Radio" Click="OnPickCentipede" />
-                        <NativeMenuItem Header="瓢虫" ToggleType="Radio" Click="OnPickLadybug" />
-                        <NativeMenuItem Header="自定义" ToggleType="Radio" Click="OnPickCustom" />
+                        <NativeMenuItem Header="蜘蛛" CommandParameter="pet:spider" ToggleType="Radio" Click="OnPickSpider" />
+                        <NativeMenuItem Header="蟑螂" CommandParameter="pet:roach" ToggleType="Radio" Click="OnPickRoach" />
+                        <NativeMenuItem Header="甲虫" CommandParameter="pet:beetle" ToggleType="Radio" Click="OnPickBeetle" />
+                        <NativeMenuItem Header="蚂蚁" CommandParameter="pet:ant" ToggleType="Radio" Click="OnPickAnt" />
+                        <NativeMenuItem Header="蜈蚣" CommandParameter="pet:centipede" ToggleType="Radio" Click="OnPickCentipede" />
+                        <NativeMenuItem Header="瓢虫" CommandParameter="pet:ladybug" ToggleType="Radio" Click="OnPickLadybug" />
+                        <NativeMenuItem Header="自定义" CommandParameter="pet:custom" ToggleType="Radio" Click="OnPickCustom" />
                         <NativeMenuItemSeparator />
                         <NativeMenuItem Header="宠物大小">
                             <NativeMenu>
-                                <NativeMenuItem Header="小" ToggleType="Radio" Click="OnPickSize" />
-                                <NativeMenuItem Header="中" ToggleType="Radio" Click="OnPickSize" />
-                                <NativeMenuItem Header="大" ToggleType="Radio" Click="OnPickSize" />
+                                <NativeMenuItem Header="小" CommandParameter="size:small" ToggleType="Radio" Click="OnPickSize" />
+                                <NativeMenuItem Header="中" CommandParameter="size:medium" ToggleType="Radio" Click="OnPickSize" />
+                                <NativeMenuItem Header="大" CommandParameter="size:large" ToggleType="Radio" Click="OnPickSize" />
                             </NativeMenu>
                         </NativeMenuItem>
                         <NativeMenuItem Header="移动速度">
                             <NativeMenu>
-                                <NativeMenuItem Header="慢速" ToggleType="Radio" Click="OnPickSpeed" />
-                                <NativeMenuItem Header="正常" ToggleType="Radio" Click="OnPickSpeed" />
-                                <NativeMenuItem Header="快速" ToggleType="Radio" Click="OnPickSpeed" />
+                                <NativeMenuItem Header="慢速" CommandParameter="speed:slow" ToggleType="Radio" Click="OnPickSpeed" />
+                                <NativeMenuItem Header="正常" CommandParameter="speed:normal" ToggleType="Radio" Click="OnPickSpeed" />
+                                <NativeMenuItem Header="快速" CommandParameter="speed:fast" ToggleType="Radio" Click="OnPickSpeed" />
                             </NativeMenu>
                         </NativeMenuItem>
                         <NativeMenuItem Header="活动范围">
                             <NativeMenu>
-                                <NativeMenuItem Header="所有显示器" ToggleType="Radio" Click="OnPickMonitor" />
-                                <NativeMenuItem Header="显示器 1" ToggleType="Radio" Click="OnPickMonitor" />
-                                <NativeMenuItem Header="显示器 2" ToggleType="Radio" Click="OnPickMonitor" />
-                                <NativeMenuItem Header="显示器 3" ToggleType="Radio" Click="OnPickMonitor" />
+                                <NativeMenuItem Header="所有显示器" CommandParameter="mon:0" ToggleType="Radio" Click="OnPickMonitor" />
+                                <NativeMenuItem Header="显示器 1" CommandParameter="mon:1" ToggleType="Radio" Click="OnPickMonitor" />
+                                <NativeMenuItem Header="显示器 2" CommandParameter="mon:2" ToggleType="Radio" Click="OnPickMonitor" />
+                                <NativeMenuItem Header="显示器 3" CommandParameter="mon:3" ToggleType="Radio" Click="OnPickMonitor" />
                             </NativeMenu>
                         </NativeMenuItem>
                         <NativeMenuItem Header="退出快捷键">
                             <NativeMenu>
-                                <NativeMenuItem Header="Ctrl+Shift+Q" ToggleType="Radio" Click="OnPickHotkey" />
-                                <NativeMenuItem Header="Ctrl+Shift+X" ToggleType="Radio" Click="OnPickHotkey" />
-                                <NativeMenuItem Header="Ctrl+Alt+Q" ToggleType="Radio" Click="OnPickHotkey" />
-                                <NativeMenuItem Header="Ctrl+Shift+F12" ToggleType="Radio" Click="OnPickHotkey" />
+                                <NativeMenuItem Header="Ctrl+Shift+Q" CommandParameter="hk:Ctrl+Shift+Q" ToggleType="Radio" Click="OnPickHotkey" />
+                                <NativeMenuItem Header="Ctrl+Shift+X" CommandParameter="hk:Ctrl+Shift+X" ToggleType="Radio" Click="OnPickHotkey" />
+                                <NativeMenuItem Header="Ctrl+Alt+Q" CommandParameter="hk:Ctrl+Alt+Q" ToggleType="Radio" Click="OnPickHotkey" />
+                                <NativeMenuItem Header="Ctrl+Shift+F12" CommandParameter="hk:Ctrl+Shift+F12" ToggleType="Radio" Click="OnPickHotkey" />
                             </NativeMenu>
                         </NativeMenuItem>
                         <NativeMenuItemSeparator />
-                        <NativeMenuItem Header="启用喂食" ToggleType="CheckBox" Click="OnToggleFeeding" />
-                        <NativeMenuItem Header="全屏时自动隐藏" ToggleType="CheckBox" Click="OnToggleAutoHide" />
-                        <NativeMenuItem Header="跟随鼠标" ToggleType="CheckBox" Click="OnToggleFollow" />
-                        <NativeMenuItem Header="开机自启" ToggleType="CheckBox" Click="OnToggleAutoStart" />
-                        <NativeMenuItem Header="音效" ToggleType="CheckBox" Click="OnToggleSound" />
-                        <NativeMenuItem Header="随CPU占用变速" ToggleType="CheckBox" Click="OnToggleCpu" />
-                        <NativeMenuItem Header="自动检查更新" ToggleType="CheckBox" Click="OnToggleAutoUpdate" />
+                        <NativeMenuItem Header="启用喂食" CommandParameter="opt:feeding" ToggleType="CheckBox" Click="OnToggleFeeding" />
+                        <NativeMenuItem Header="全屏时自动隐藏" CommandParameter="opt:hide" ToggleType="CheckBox" Click="OnToggleAutoHide" />
+                        <NativeMenuItem Header="跟随鼠标" CommandParameter="opt:follow" ToggleType="CheckBox" Click="OnToggleFollow" />
+                        <NativeMenuItem Header="开机自启" CommandParameter="opt:autostart" ToggleType="CheckBox" Click="OnToggleAutoStart" />
+                        <NativeMenuItem Header="音效" CommandParameter="opt:sound" ToggleType="CheckBox" Click="OnToggleSound" />
+                        <NativeMenuItem Header="随CPU占用变速" CommandParameter="opt:cpu" ToggleType="CheckBox" Click="OnToggleCpu" />
+                        <NativeMenuItem Header="自动检查更新" CommandParameter="opt:autoupdate" ToggleType="CheckBox" Click="OnToggleAutoUpdate" />
                         <NativeMenuItem Header="检查更新" Click="OnCheckUpdate" />
                         <NativeMenuItem Header="设置…" Click="OnOpenSettings" />
                         <NativeMenuItem Header="定时提醒">
                             <NativeMenu>
-                                <NativeMenuItem Header="5 分钟后提醒" Click="OnPickRemind" />
-                                <NativeMenuItem Header="15 分钟后提醒" Click="OnPickRemind" />
-                                <NativeMenuItem Header="25 分钟后提醒" Click="OnPickRemind" />
-                                <NativeMenuItem Header="60 分钟后提醒" Click="OnPickRemind" />
+                                <NativeMenuItem Header="5 分钟后提醒" CommandParameter="remind:5" Click="OnPickRemind" />
+                                <NativeMenuItem Header="15 分钟后提醒" CommandParameter="remind:15" Click="OnPickRemind" />
+                                <NativeMenuItem Header="25 分钟后提醒" CommandParameter="remind:25" Click="OnPickRemind" />
+                                <NativeMenuItem Header="60 分钟后提醒" CommandParameter="remind:60" Click="OnPickRemind" />
                                 <NativeMenuItem Header="取消提醒" Click="OnCancelRemind" />
                             </NativeMenu>
                         </NativeMenuItem>
