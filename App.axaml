@@ -61,6 +61,17 @@
                         <NativeMenuItem Header="自动检查更新" CommandParameter="opt:autoupdate" ToggleType="CheckBox" Click="OnToggleAutoUpdate" />
                         <NativeMenuItem Header="检查更新" Click="OnCheckUpdate" />
                         <NativeMenuItem Header="设置…" Click="OnOpenSettings" />
+                        <NativeMenuItem Header="同时出现的宠物（最多 4 只）">
+                            <NativeMenu>
+                                <NativeMenuItem Header="蜘蛛" CommandParameter="extra:spider" ToggleType="CheckBox" Click="OnToggleExtra" />
+                                <NativeMenuItem Header="蟑螂" CommandParameter="extra:roach" ToggleType="CheckBox" Click="OnToggleExtra" />
+                                <NativeMenuItem Header="甲虫" CommandParameter="extra:beetle" ToggleType="CheckBox" Click="OnToggleExtra" />
+                                <NativeMenuItem Header="蚂蚁" CommandParameter="extra:ant" ToggleType="CheckBox" Click="OnToggleExtra" />
+                                <NativeMenuItem Header="蜈蚣" CommandParameter="extra:centipede" ToggleType="CheckBox" Click="OnToggleExtra" />
+                                <NativeMenuItem Header="瓢虫" CommandParameter="extra:ladybug" ToggleType="CheckBox" Click="OnToggleExtra" />
+                                <NativeMenuItem Header="自定义" CommandParameter="extra:custom" ToggleType="CheckBox" Click="OnToggleExtra" />
+                            </NativeMenu>
+                        </NativeMenuItem>
                         <NativeMenuItem Header="定时提醒">
                             <NativeMenu>
                                 <NativeMenuItem Header="5 分钟后提醒" CommandParameter="remind:5" Click="OnPickRemind" />

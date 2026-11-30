@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading;
@@ -8,6 +9,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Platform;
+using Avalonia.Threading;
 
 namespace Spider;
 
@@ -22,6 +24,61 @@ public partial class App : Application
 
     MainWindow? MainWin() =>
         (ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow as MainWindow;
+
+    // ───────── 多只宠物：主窗口之外，每只额外的宠物各开一个透明窗口 ─────────
+    readonly Dictionary<string, MainWindow> _extras = new();
+
+    IEnumerable<MainWindow> Wins()
+    {
+        var m = MainWin();
+        if (m != null) yield return m;
+        foreach (var w in _extras.Values) yield return w;
+    }
+
+    // 把当前配置应用到一个宠物窗口（退出快捷键只对主窗口有意义，这里不设）
+    void Configure(MainWindow w, string pet)
+    {
+        w.SetPet(pet);
+        w.SetSize(_settings.Size);
+        w.SetSpeed(_settings.Speed);
+        w.SetMonitor(_settings.Monitor);
+        w.SetFeeding(_settings.FeedingEnabled);
+        w.SetAutoHide(_settings.AutoHideFullscreen);
+        w.SetFollow(_settings.FollowMouse);
+        w.SetCpuReact(_settings.CpuReact);
+    }
+
+    // 让额外宠物窗口与配置里的 ExtraPets 一致：多的关掉，缺的新开
+    void SyncExtras()
+    {
+        foreach (var k in _extras.Keys.ToList())
+            if (!_settings.ExtraPets.Contains(k)) { _extras[k].Close(); _extras.Remove(k); }
+        foreach (var p in _settings.ExtraPets)
+        {
+            if (_extras.ContainsKey(p)) continue;
+            var w = new MainWindow { IsPrimary = false };
+            Configure(w, p);
+            w.Show();
+            _extras[p] = w;
+        }
+    }
+
+    void OnToggleExtra(object? sender, EventArgs e)
+    {
+        string k = KeyOf(sender);
+        if (!_settings.ExtraPets.Remove(k))
+        {
+            if (_settings.ExtraPets.Count >= 4)
+            {
+                Notice("同时出现的宠物", "最多同时再多出现 4 只，请先取消一只。");
+                Commit();
+                return;
+            }
+            _settings.ExtraPets.Add(k);
+        }
+        SyncExtras();
+        Commit();
+    }
 
     // 取菜单项 CommandParameter 里冒号后面的键值，例如 "size:small" -> "small"
     static string KeyOf(object? sender)
@@ -72,21 +129,21 @@ public partial class App : Application
     void OnPickSize(object? sender, EventArgs e)
     {
         _settings.Size = KeyOf(sender) switch { "small" => "small", "large" => "large", _ => "medium" };
-        MainWin()?.SetSize(_settings.Size);
+        foreach (var w in Wins()) w.SetSize(_settings.Size);
         Commit();
     }
 
     void OnPickSpeed(object? sender, EventArgs e)
     {
         _settings.Speed = KeyOf(sender) switch { "slow" => "slow", "fast" => "fast", _ => "normal" };
-        MainWin()?.SetSpeed(_settings.Speed);
+        foreach (var w in Wins()) w.SetSpeed(_settings.Speed);
         Commit();
     }
 
     void OnPickMonitor(object? sender, EventArgs e)
     {
         _settings.Monitor = int.TryParse(KeyOf(sender), out int n) && n >= 0 ? n : 0;
-        MainWin()?.SetMonitor(_settings.Monitor);
+        foreach (var w in Wins()) w.SetMonitor(_settings.Monitor);
         Commit();
     }
 
@@ -104,14 +161,14 @@ public partial class App : Application
     {
         // 以配置为准取反，不依赖菜单项自身的勾选状态
         _settings.FeedingEnabled = !_settings.FeedingEnabled;
-        MainWin()?.SetFeeding(_settings.FeedingEnabled);
+        foreach (var w in Wins()) w.SetFeeding(_settings.FeedingEnabled);
         Commit();
     }
 
     void OnToggleFollow(object? sender, EventArgs e)
     {
         _settings.FollowMouse = !_settings.FollowMouse;
-        MainWin()?.SetFollow(_settings.FollowMouse);
+        foreach (var w in Wins()) w.SetFollow(_settings.FollowMouse);
         Commit();
     }
 
@@ -125,7 +182,7 @@ public partial class App : Application
     void OnToggleAutoHide(object? sender, EventArgs e)
     {
         _settings.AutoHideFullscreen = !_settings.AutoHideFullscreen;
-        MainWin()?.SetAutoHide(_settings.AutoHideFullscreen);
+        foreach (var w in Wins()) w.SetAutoHide(_settings.AutoHideFullscreen);
         Commit();
     }
 
@@ -170,6 +227,9 @@ public partial class App : Application
                 case "opt:autoupdate": item.IsChecked = _settings.AutoCheckUpdate; break;
                 case "opt:sound": item.IsChecked = _settings.SoundEnabled; break;
                 case "opt:cpu": item.IsChecked = _settings.CpuReact; break;
+                case string k when k.StartsWith("extra:"):
+                    item.IsChecked = _settings.ExtraPets.Contains(k[6..]);
+                    break;
                 case string k when k.StartsWith("hk:"):
                     item.IsChecked = string.Equals(k[3..], _settings.ExitHotkey, StringComparison.OrdinalIgnoreCase);
                     break;
@@ -228,7 +288,7 @@ public partial class App : Application
     void OnToggleCpu(object? sender, EventArgs e)
     {
         _settings.CpuReact = !_settings.CpuReact;
-        MainWin()?.SetCpuReact(_settings.CpuReact);
+        foreach (var w in Wins()) w.SetCpuReact(_settings.CpuReact);
         Commit();
     }
 
@@ -275,9 +335,9 @@ public partial class App : Application
         switch (key)
         {
             case "pet": w?.SetPet(_settings.Pet); UpdateTrayIcon(); break;
-            case "size": w?.SetSize(_settings.Size); break;
-            case "speed": w?.SetSpeed(_settings.Speed); break;
-            case "monitor": w?.SetMonitor(_settings.Monitor); break;
+            case "size": foreach (var x in Wins()) x.SetSize(_settings.Size); break;
+            case "speed": foreach (var x in Wins()) x.SetSpeed(_settings.Speed); break;
+            case "monitor": foreach (var x in Wins()) x.SetMonitor(_settings.Monitor); break;
             case "hotkey":
                 if (w != null && !w.SetHotkey(_settings.ExitHotkey))
                 {
@@ -285,11 +345,11 @@ public partial class App : Application
                     Notice("退出快捷键", "格式不对，已恢复为 Ctrl+Shift+Q。格式例如 Ctrl+Alt+Q、Ctrl+Shift+F12：至少一个修饰键（Ctrl / Shift / Alt）加一个字母键或 F1~F12。");
                 }
                 break;
-            case "feeding": w?.SetFeeding(_settings.FeedingEnabled); break;
-            case "hide": w?.SetAutoHide(_settings.AutoHideFullscreen); break;
-            case "follow": w?.SetFollow(_settings.FollowMouse); break;
+            case "feeding": foreach (var x in Wins()) x.SetFeeding(_settings.FeedingEnabled); break;
+            case "hide": foreach (var x in Wins()) x.SetAutoHide(_settings.AutoHideFullscreen); break;
+            case "follow": foreach (var x in Wins()) x.SetFollow(_settings.FollowMouse); break;
             case "sound": SoundFx.Enabled = _settings.SoundEnabled; break;
-            case "cpu": w?.SetCpuReact(_settings.CpuReact); break;
+            case "cpu": foreach (var x in Wins()) x.SetCpuReact(_settings.CpuReact); break;
             case "autostart":
                 if (!AutoStart.Set(_settings.AutoStart)) _settings.AutoStart = AutoStart.Exists();   // 注册失败就以系统里的实际状态为准
                 break;
@@ -318,6 +378,7 @@ public partial class App : Application
             SoundFx.Enabled = _settings.SoundEnabled;
             win.SetCpuReact(_settings.CpuReact);
             _settings.AutoStart = AutoStart.Exists();        // 开机自启以系统里计划任务的实际状态为准
+            desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;   // 主窗口关闭就整体退出，不等额外宠物窗口
             desktop.MainWindow = win;
             // 窗口打开后才能拿到显示器列表：刷新一次菜单，并在显示器插拔时再刷新
             win.Opened += (_, _) =>
@@ -331,5 +392,7 @@ public partial class App : Application
         }
 
         base.OnFrameworkInitializationCompleted();
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime)
+            Dispatcher.UIThread.Post(SyncExtras);   // 主窗口显示之后再开额外宠物的窗口
     }
 }

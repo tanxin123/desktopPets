@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 
 namespace Spider;
@@ -16,6 +18,7 @@ public sealed class AppSettings
     public bool AutoStart { get; set; } = false;           // 开机自启（计划任务）
     public bool FollowMouse { get; set; } = false;         // 跟随鼠标
     public bool AutoHideFullscreen { get; set; } = true;   // 前台有全屏应用时自动隐藏并暂停
+    public List<string> ExtraPets { get; set; } = new();   // 同时出现的额外宠物（最多 4 只），每只一个透明窗口
     public bool CpuReact { get; set; } = false;            // 随 CPU 占用变速：占用越高跑得越快，默认关闭
     public bool SoundEnabled { get; set; } = false;        // 音效（吃东西、冲刺），默认关闭
     public bool AutoCheckUpdate { get; set; } = true;      // 启动后自动检查 GitHub 上的新版本
@@ -40,6 +43,7 @@ public sealed class AppSettings
                     if (s.Speed is not ("slow" or "normal" or "fast")) s.Speed = "normal";
                     if (s.Monitor < 0) s.Monitor = 0;
                     if (string.IsNullOrWhiteSpace(s.ExitHotkey)) s.ExitHotkey = "Ctrl+Shift+Q";
+                    s.ExtraPets = (s.ExtraPets ?? new()).Where(p => p is "spider" or "roach" or "beetle" or "ant" or "centipede" or "ladybug" or "custom").Distinct().Take(4).ToList();
                     return s;
                 }
             }

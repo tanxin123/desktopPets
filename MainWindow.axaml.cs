@@ -430,6 +430,7 @@ public partial class MainWindow : Window
     [StructLayout(LayoutKind.Sequential)]
     struct MonitorInfo { public int Size; public NativeRect Monitor, Work; public uint Flags; }
 
+    public bool IsPrimary { get; set; } = true;   // 额外的宠物窗口为 false：不响应退出快捷键，不重复累计陪伴时长
     public bool AutoHideFullscreen { get; private set; } = true;
     bool _hidden;
     double _fsCheck;
@@ -585,7 +586,7 @@ public partial class MainWindow : Window
         bool pressed = _hotVks.Length > 0;
         foreach (var vk in _hotVks)
             if ((GetAsyncKeyState(vk) & 0x8000) == 0) { pressed = false; break; }
-        if (pressed) Close();
+        if (pressed && IsPrimary) Close();
     }
 
     // ───────── 苍蝇 ─────────
@@ -935,7 +936,7 @@ public partial class MainWindow : Window
         UpdateLegs(dt, speed);
         if (_statPos.X >= 0 && !_dragging) Stats.Cur.Distance += Len(_pos - _statPos);
         _statPos = _pos;
-        Stats.Cur.Seconds += dt;
+        if (IsPrimary) Stats.Cur.Seconds += dt;
         if ((_statSave -= dt) <= 0) { _statSave = 60; Stats.Cur.Save(); }
         Canvas.SetLeft(_pet.Body, _pos.X);
         Canvas.SetTop(_pet.Body, _pos.Y);
