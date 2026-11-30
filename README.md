@@ -88,6 +88,18 @@
 - 每次切换到自定义宠物时都会重新读取图片，改了图片不用重启程序。
 - 图片不存在或读取失败时，只会显示腿。
 
+### 调整参数（custom.json）
+
+首次选中“自定义”时，会在 `%AppData%\DesktopPet\custom.json` 生成模板。改完保存，再切换一次宠物（或重启）即生效。值越界会被限制到范围内，文件损坏则用默认值。
+
+| 字段 | 含义 | 默认 | 范围 |
+| --- | --- | --- | --- |
+| `ImageSize` | 图片显示的边长（像素） | `80` | 20 ~ 300 |
+| `ImageRotation` | 图片顺时针旋转角度，用来把“头”转到朝上 | `0` | 任意 |
+| `Scale` | 身体整体缩放 | `1` | 0.3 ~ 3 |
+| `LegScale` | 腿的整体缩放（长度、落点） | `1` | 0.3 ~ 3 |
+| `Food` | 食物种类：`fly` / `crumb` / `leaf` / `sugar` / `worm` | `crumb` | 见左 |
+
 ## 运行要求
 
 - Windows 10 及以上
@@ -151,6 +163,7 @@ Spider/
 ├── SettingsWindow.cs       设置窗口（纯代码构建）
 ├── SoundFx.cs              程序内合成的音效
 ├── Stats.cs                使用统计（stats.json）
+├── CustomConfig.cs         自定义宠物参数（custom.json）
 ├── MainWindow.axaml(.cs)   透明窗口、运动逻辑、输入轮询、食物与吃东西、跟随鼠标、攀爬窗口边缘
 ├── Views/
 │   ├── SpiderView.axaml    蜘蛛的外形与样式

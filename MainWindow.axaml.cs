@@ -264,11 +264,23 @@ public partial class MainWindow : Window
     {
         if (!_pets.TryGetValue(name, out var p)) { name = "spider"; p = _spider; }   // 未知名字回退蜘蛛
         if (_sleeping) WakeUp();
-        if (name == "custom") CustomPet.ReloadImage();
+        if (name == "custom") ReloadCustom();
         _pet = p;
         if (_flies.Count > 0 || _eat != null) ClearFood();   // 食物种类随宠物变化，切换时清掉场上的食物
         foreach (var kv in _pets) kv.Value.View.IsVisible = kv.Key == name;
         BuildLegs();
+    }
+
+    // 每次切到自定义宠物时重新读取图片和 custom.json，改了文件不用重启
+    void ReloadCustom()
+    {
+        CustomPet.ReloadImage();
+        var c = CustomConfig.Load();
+        CustomPet.ApplyConfig(c.ImageSize, c.ImageRotation);
+        _custom.Scale = c.Scale;
+        _custom.LegScale = new[] { c.LegScale, c.LegScale, c.LegScale };
+        _custom.Food = c.Food;
+        ApplySize();
     }
 
     // ───────── 空闲小动作 ─────────

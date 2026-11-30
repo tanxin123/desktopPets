@@ -28,6 +28,14 @@ public partial class CustomView : UserControl
         Legs = list;
     }
 
+    // 按配置设置图片的显示边长和旋转（绕图片中心），图片始终以身体原点为中心
+    public void ApplyConfig(double size, double rotation)
+    {
+        Pic.Width = size; Pic.Height = size;
+        Canvas.SetLeft(Pic, -size / 2); Canvas.SetTop(Pic, -size / 2);
+        Pic.RenderTransform = new Avalonia.Media.RotateTransform(rotation);
+    }
+
     // 每次切到自定义宠物时重新读图，改了 custom.png 不用重启；读不到就留空，只剩腿
     public bool ReloadImage()
     {
