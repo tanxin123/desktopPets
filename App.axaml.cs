@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
@@ -225,6 +226,31 @@ public partial class App : Application
         _settings.CpuReact = !_settings.CpuReact;
         MainWin()?.SetCpuReact(_settings.CpuReact);
         Commit();
+    }
+
+    // ───────── 定时提醒 ─────────
+    CancellationTokenSource? _remindCts;
+
+    // 菜单标题形如“25 分钟后提醒”，取空格前的数字作为分钟数；重新设置会取消上一个提醒
+    async void OnPickRemind(object? sender, EventArgs e)
+    {
+        if (!int.TryParse(HeaderOf(sender).Split(' ')[0], out int min) || min <= 0) return;
+        _remindCts?.Cancel();
+        var cts = _remindCts = new CancellationTokenSource();
+        Notice("定时提醒", $"已设置，{min} 分钟后提醒你。");
+        try { await Task.Delay(TimeSpan.FromMinutes(min), cts.Token); }
+        catch (TaskCanceledException) { return; }
+        if (_remindCts == cts) _remindCts = null;
+        MainWin()?.GoToCursor();
+        new NoticeWindow("定时提醒", $"{min} 分钟到了。", ("知道了", null)).Show();
+    }
+
+    void OnCancelRemind(object? sender, EventArgs e)
+    {
+        bool had = _remindCts != null;
+        _remindCts?.Cancel();
+        _remindCts = null;
+        Notice("定时提醒", had ? "已取消提醒。" : "当前没有待提醒的事项。");
     }
 
     // ───────── 设置窗口 ─────────

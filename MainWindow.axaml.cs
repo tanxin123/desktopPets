@@ -1128,6 +1128,20 @@ public partial class MainWindow : Window
         if (Len(away) < 130 * _size && vel > 900) StartFlee(away);
     }
 
+    // 定时提醒到点：宠物快速冲到光标旁边，到达后恢复随机走动
+    public void GoToCursor()
+    {
+        if (_dragging || !TryCursor(out var cur)) return;
+        if (_sleeping) WakeUp();
+        _dashTarget = new Vector(
+            Math.Clamp(cur.X, _ax + 40, _ax + _aw - 40),
+            Math.Clamp(cur.Y, _ay + 40, _ay + _ah - 40));
+        SoundFx.Play("dash");
+        CancelEat();
+        _dash = true; _walking = true; _pause = 0;
+        _crawl = false; StopPose();
+    }
+
     void StartFlee(Vector away)
     {
         var u = Unit(away);

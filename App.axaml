@@ -60,6 +60,15 @@
                         <NativeMenuItem Header="自动检查更新" ToggleType="CheckBox" Click="OnToggleAutoUpdate" />
                         <NativeMenuItem Header="检查更新" Click="OnCheckUpdate" />
                         <NativeMenuItem Header="设置…" Click="OnOpenSettings" />
+                        <NativeMenuItem Header="定时提醒">
+                            <NativeMenu>
+                                <NativeMenuItem Header="5 分钟后提醒" Click="OnPickRemind" />
+                                <NativeMenuItem Header="15 分钟后提醒" Click="OnPickRemind" />
+                                <NativeMenuItem Header="25 分钟后提醒" Click="OnPickRemind" />
+                                <NativeMenuItem Header="60 分钟后提醒" Click="OnPickRemind" />
+                                <NativeMenuItem Header="取消提醒" Click="OnCancelRemind" />
+                            </NativeMenu>
+                        </NativeMenuItem>
                         <NativeMenuItemSeparator />
                         <NativeMenuItem Header="退出" Click="OnExitClick" />
                     </NativeMenu>
