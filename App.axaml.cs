@@ -123,6 +123,9 @@ public partial class App : Application
         Commit();
     }
 
+    // 当前实际的显示器数量；窗口还没打开时按 1 块算
+    int MonitorCount() => Math.Max(1, MainWin()?.Screens?.All.Count ?? 1);
+
     // 按当前配置刷新托盘菜单的勾选状态（子菜单递归处理）
     void RefreshMenu()
     {
@@ -150,9 +153,9 @@ public partial class App : Application
                 case "正常": item.IsChecked = _settings.Speed == "normal"; break;
                 case "快速": item.IsChecked = _settings.Speed == "fast"; break;
                 case "所有显示器": item.IsChecked = _settings.Monitor == 0; break;
-                case "显示器 1": item.IsChecked = _settings.Monitor == 1; break;
-                case "显示器 2": item.IsChecked = _settings.Monitor == 2; break;
-                case "显示器 3": item.IsChecked = _settings.Monitor == 3; break;
+                case "显示器 1": item.IsChecked = _settings.Monitor == 1; item.IsVisible = MonitorCount() >= 1; break;
+                case "显示器 2": item.IsChecked = _settings.Monitor == 2; item.IsVisible = MonitorCount() >= 2; break;
+                case "显示器 3": item.IsChecked = _settings.Monitor == 3; item.IsVisible = MonitorCount() >= 3; break;
                 case "启用喂食": item.IsChecked = _settings.FeedingEnabled; break;
                 case "全屏时自动隐藏": item.IsChecked = _settings.AutoHideFullscreen; break;
                 case "跟随鼠标": item.IsChecked = _settings.FollowMouse; break;
@@ -222,7 +225,7 @@ public partial class App : Application
     void OnOpenSettings(object? sender, EventArgs e)
     {
         if (_settingsWin != null) { _settingsWin.Activate(); return; }   // 已经打开就只置前，不重复开
-        _settingsWin = new SettingsWindow(_settings, OnSettingChanged);
+        _settingsWin = new SettingsWindow(_settings, OnSettingChanged, MonitorCount());
         _settingsWin.Closed += (_, _) => _settingsWin = null;
         _settingsWin.Show();
     }
@@ -270,6 +273,12 @@ public partial class App : Application
             SoundFx.Enabled = _settings.SoundEnabled;
             _settings.AutoStart = AutoStart.Exists();        // 开机自启以系统里计划任务的实际状态为准
             desktop.MainWindow = win;
+            // 窗口打开后才能拿到显示器列表：刷新一次菜单，并在显示器插拔时再刷新
+            win.Opened += (_, _) =>
+            {
+                if (win.Screens != null) win.Screens.Changed += (_, _) => RefreshMenu();
+                RefreshMenu();
+            };
             UpdateTrayIcon();
             RefreshMenu();
             if (_settings.AutoCheckUpdate) _ = DelayedCheck();

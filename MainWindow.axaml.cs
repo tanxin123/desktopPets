@@ -90,6 +90,10 @@ public partial class MainWindow : Window
     bool _opened;
     bool _walking, _dash, _chase, _wasDown;
     bool _crawl, _look;
+    Vector _statPos = new(-1, -1);   // 上一帧位置，用来累计走过的距离
+    double _statSave = 60;           // 距离下次保存统计的秒数
+    bool _pressing, _dragging;       // 按在宠物身上还没松手 / 正在被拖着走
+    Vector _pressCur, _dragOff;      // 按下时的光标位置；拖动时宠物相对光标的偏移
     double _lookTarget, _waveT, _twitchT, _phase, _antPhase, _idleWait = 3, _antAmp = 3;
     int _wp;
     bool _sleeping, _night, _capturing;                         // 睡觉中 / 夜间 / 窗口正在接收点击
@@ -233,6 +237,7 @@ public partial class MainWindow : Window
 
         _zzz = new TextBlock { Text = "Z z z", FontSize = 18, FontWeight = FontWeight.Bold, Foreground = new SolidColorBrush(Color.Parse("#CC7FB2FF")), IsVisible = false, IsHitTestVisible = false };
         Stage.Children.Add(_zzz);
+        Closed += (_, _) => Stats.Cur.Save();   // 退出时保存统计
         SetPet("spider");
 
         Opened += (_, _) =>
@@ -277,7 +282,7 @@ public partial class MainWindow : Window
     // 每帧调用：触角/须肢始终轻微摆动；宠物完全静止时，隔几秒随机做一个小动作
     void UpdateIdle(double dt)
     {
-        bool still = !_walking && !_dash && !_chase && _eat == null;
+        bool still = !_walking && !_dash && !_chase && _eat == null && !_dragging;
 
         _hunger = Math.Min(1, _hunger + dt / 480);   // 约 8 分钟饿满
         if ((_timeCheck -= dt) <= 0) { _timeCheck = 30; int hr = DateTime.Now.Hour; _night = hr >= 23 || hr < 6; }
@@ -554,13 +559,14 @@ public partial class MainWindow : Window
             UpdateDodge(cur, dt);
         }
         // 只有光标在宠物附近（睡着时除外）时，窗口才临时接收点击；按住 Ctrl 不再拦截，否则别的程序里的 Ctrl+点击会失效
-        SetCapture(have && near && !_sleeping);
+        SetCapture(have && ((near && !_sleeping) || _pressing || _dragging));   // 按住或拖动期间一直接收点击，光标移出宠物范围也不会漏
         if (down && !_wasDown && !_dash && have)
         {
             var pt = this.PointToClient(new PixelPoint(c.X, c.Y));
-            if (Len(new Vector(pt.X, pt.Y) - _pos) < Math.Max(90, 170 * _size)) StartDash();
+            if (Len(new Vector(pt.X, pt.Y) - _pos) < Math.Max(90, 170 * _size)) BeginPress(cur);   // 先记下按下，松手算点击（冲刺），移动超过一点距离算拖拽
             else if ((GetAsyncKeyState(0x11) & 0x8000) != 0) AddFly(new Vector(pt.X, pt.Y));   // 只有按住 Ctrl 再点才出苍蝇
         }
+        UpdateDrag(down, have, cur);
         _wasDown = down;
 
         bool pressed = _hotVks.Length > 0;
@@ -703,6 +709,7 @@ public partial class MainWindow : Window
         _nod = 0;
         Stage.Children.Remove(f.C); _flies.Remove(f);
         _hunger = Math.Max(0, _hunger - 0.6);   // 吃饱一点
+        Stats.Cur.Feeds++;
         _eat = null;
         foreach (var l in _legs) l.Held = false;
         if (_flies.Count == 0) { StartRoute(); _pause = 0.6; }
@@ -818,6 +825,7 @@ public partial class MainWindow : Window
     // 点击宠物：随机朝一个方向快速冲出一小段距离到 B 点，到达后 StartRoute 以正常速度走向 C 点
     void StartDash()
     {
+        Stats.Cur.Dashes++;
         double ang = _rnd.NextDouble() * Math.PI * 2, dist = 200 + _rnd.NextDouble() * 150;
         _dashTarget = new Vector(
             Math.Clamp(_pos.X + Math.Sin(ang) * dist, _ax + 80, _ax + _aw - 80),
@@ -852,7 +860,8 @@ public partial class MainWindow : Window
         if (_sleeping && (_dash || _chase || _follow)) WakeUp();
         if (_chase) { _walking = true; _pause = 0; }
 
-        if (_eat != null) UpdateEating(dt);
+        if (_dragging) speed = 0;   // 被拖着走时位置由 PollInput 控制
+        else if (_eat != null) UpdateEating(dt);
         else if (_follow) speed = UpdateFollow(dt);
         else if (_walking)
         {
@@ -889,6 +898,10 @@ public partial class MainWindow : Window
         UpdateWebs(dt);
         UpdateChain();
         UpdateLegs(dt, speed);
+        if (_statPos.X >= 0 && !_dragging) Stats.Cur.Distance += Len(_pos - _statPos);
+        _statPos = _pos;
+        Stats.Cur.Seconds += dt;
+        if ((_statSave -= dt) <= 0) { _statSave = 60; Stats.Cur.Save(); }
         Canvas.SetLeft(_pet.Body, _pos.X);
         Canvas.SetTop(_pet.Body, _pos.Y);
         _pet.Rot.Angle = (_heading + _nod) * 180 / Math.PI;   // 吃东西时头部点动
@@ -899,6 +912,19 @@ public partial class MainWindow : Window
 
     void UpdateLegs(double dt, double speed)
     {
+        if (_dragging)
+        {
+            // 被拎起来：腿向身体收拢并轻轻晃动，不迈步
+            double tw = _clock.Elapsed.TotalSeconds * 10;
+            foreach (var l in _legs)
+            {
+                l.Stepping = false; l.Held = false;
+                var hang = LW(l, l.Hip + (l.Rest - l.Hip) * 0.65);
+                l.Foot = hang + RotBy(_heading, new Vector(Math.Sin(tw + l.Group * Math.PI) * 5, Math.Cos(tw + l.Group * Math.PI) * 5)) * _size;
+                Draw(l);
+            }
+            return;
+        }
         bool moving = speed > 1;
         double thresh = (moving ? 18 : 6) * _pet.StepScale * _size;
         double stepT = (_dash || _chase) ? DashStepTime : StepTime;
@@ -1048,7 +1074,7 @@ public partial class MainWindow : Window
         if (_curPrevT >= 0 && now > _curPrevT) vel = Len(cur - _curPrev) / (now - _curPrevT);
         _curPrev = cur; _curPrevT = now;
         if (_dodgeCd > 0) { _dodgeCd -= dt; return; }
-        if (_dash || _follow || _eat != null || _flies.Count > 0) return;
+        if (_dash || _follow || _dragging || _pressing || _eat != null || _flies.Count > 0) return;
         if ((GetAsyncKeyState(0x11) & 0x8000) != 0) return;   // 按着 Ctrl 是要喂食，不躲
         var away = _pos - cur;
         if (Len(away) < 130 * _size && vel > 900) StartFlee(away);
@@ -1066,6 +1092,45 @@ public partial class MainWindow : Window
         CancelEat();
         _dash = true; _walking = true; _pause = 0;
         _crawl = false; StopPose();
+    }
+
+    // ───────── 拖拽 ─────────
+    void BeginPress(Vector cur)
+    {
+        _pressing = true;
+        _pressCur = cur;
+    }
+
+    // 每帧调用：按住后移动超过 10 像素开始拖；没怎么动就松手算点击；拖动中宠物跟着光标，松手落下
+    void UpdateDrag(bool down, bool have, Vector cur)
+    {
+        if (_dragging)
+        {
+            if (!down || !have) { EndDrag(); return; }
+            var p = cur + _dragOff;
+            _pos = new Vector(Math.Clamp(p.X, _ax, _ax + _aw), Math.Clamp(p.Y, _ay, _ay + _ah));
+            return;
+        }
+        if (!_pressing) return;
+        if (!down) { _pressing = false; StartDash(); return; }
+        if (have && Len(cur - _pressCur) > 10)
+        {
+            _pressing = false;
+            _dragging = true;
+            _dragOff = _pos - cur;
+            if (_sleeping) WakeUp();
+            CancelEat();
+            StopPose();
+            _dash = false; _crawl = false; _following = false; _walking = false;
+        }
+    }
+
+    void EndDrag()
+    {
+        _dragging = false;
+        Stats.Cur.Drags++;
+        StartRoute();
+        _pause = 0.6;   // 落下后先停一会儿再走
     }
 
     // 窗口是否接收点击：关掉 WS_EX_TRANSPARENT 就会接收，点击不再穿透

@@ -8,7 +8,7 @@ namespace Spider;
 // 设置窗口：纯代码构建。每改一项就更新 AppSettings，并回调 onChanged(key)，由 App 负责应用到宠物、保存和刷新菜单
 public sealed class SettingsWindow : Window
 {
-    public SettingsWindow(AppSettings s, Action<string> onChanged)
+    public SettingsWindow(AppSettings s, Action<string> onChanged, int monitorCount = 1)
     {
         Title = "桌面宠物 设置";
         Width = 380;
@@ -53,8 +53,13 @@ public sealed class SettingsWindow : Window
             new[] { "spider", "roach", "beetle", "ant", "centipede", "ladybug", "custom" }, s.Pet, v => s.Pet = v, "pet"));
         Row("大小", Combo(new[] { "小", "中", "大" }, new[] { "small", "medium", "large" }, s.Size, v => s.Size = v, "size"));
         Row("移动速度", Combo(new[] { "慢速", "正常", "快速" }, new[] { "slow", "normal", "fast" }, s.Speed, v => s.Speed = v, "speed"));
-        Row("活动范围", Combo(new[] { "所有显示器", "显示器 1", "显示器 2", "显示器 3" },
-            new[] { "0", "1", "2", "3" }, s.Monitor.ToString(), v => s.Monitor = int.Parse(v), "monitor"));
+        // 按实际显示器数量生成选项；配置里的序号超出数量时，下拉框显示“所有显示器”，与运行时的回退一致
+        int mc = Math.Max(1, monitorCount);
+        var monNames = new string[mc + 1];
+        var monKeys = new string[mc + 1];
+        monNames[0] = "所有显示器"; monKeys[0] = "0";
+        for (int i = 1; i <= mc; i++) { monNames[i] = $"显示器 {i}"; monKeys[i] = i.ToString(); }
+        Row("活动范围", Combo(monNames, monKeys, s.Monitor.ToString(), v => s.Monitor = int.Parse(v), "monitor"));
 
         var hk = new TextBox { Text = s.ExitHotkey, Watermark = "例如 Ctrl+Shift+Q" };
         hk.LostFocus += (_, _) =>
@@ -72,6 +77,15 @@ public sealed class SettingsWindow : Window
         Check("开机自启", s.AutoStart, v => s.AutoStart = v, "autostart");
         Check("音效（吃东西、冲刺）", s.SoundEnabled, v => s.SoundEnabled = v, "sound");
         Check("启动时自动检查更新", s.AutoCheckUpdate, v => s.AutoCheckUpdate = v, "update");
+
+        var st = Stats.Cur;
+        panel.Children.Add(new TextBlock
+        {
+            Text = $"统计（打开设置时的数值）：喂食 {st.Feeds} 次，冲刺 {st.Dashes} 次，被拖拽 {st.Drags} 次，累计走了约 {st.Distance / 1000:0.0} 千像素，陪伴 {st.Seconds / 3600:0.0} 小时",
+            TextWrapping = Avalonia.Media.TextWrapping.Wrap,
+            FontSize = 12,
+            Opacity = 0.7,
+        });
 
         var close = new Button { Content = "关闭", HorizontalAlignment = HorizontalAlignment.Right };
         close.Click += (_, _) => Close();
