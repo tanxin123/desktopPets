@@ -90,6 +90,7 @@ public partial class MainWindow : Window
     bool _opened;
     bool _walking, _dash, _chase, _wasDown;
     bool _crawl, _look;
+    IntPtr _crawlHwnd; int _crawlEdge; double _crawlS, _crawlE;   // 正在沿着爬的窗口、哪条边、起止点相对窗口左 / 上边的偏移
     Vector _statPos = new(-1, -1);   // 上一帧位置，用来累计走过的距离
     double _statSave = 60;           // 距离下次保存统计的秒数
     bool _pressing, _dragging;       // 按在宠物身上还没松手 / 正在被拖着走
@@ -797,15 +798,15 @@ public partial class MainWindow : Window
     // 随机挑一个可见窗口的一条边，先走到边上，再以较慢的速度沿边爬一段。没有合适的窗口返回 false
     bool StartWindowCrawl()
     {
-        var wins = new List<Rect>();
-        EnumWindows((hwnd, _) => { try { if (TryWindowRect(hwnd, out var wr)) wins.Add(wr); } catch { } return true; }, IntPtr.Zero);
+        var wins = new List<(IntPtr H, Rect R)>();
+        EnumWindows((hwnd, _) => { try { if (TryWindowRect(hwnd, out var wr)) wins.Add((hwnd, wr)); } catch { } return true; }, IntPtr.Zero);
         if (wins.Count == 0) return false;
 
         const double m = 30;
         double w = Math.Max(_w, 800), hh = Math.Max(_h, 600);
         for (int tries = 0; tries < 8; tries++)
         {
-            var r = wins[_rnd.Next(wins.Count)];
+            var (wh, r) = wins[_rnd.Next(wins.Count)];
             int edge = _rnd.Next(4);   // 0 上 1 右 2 下 3 左
             bool horiz = edge is 0 or 2;
             double fix = edge switch { 0 => r.Top, 1 => r.Right, 2 => r.Bottom, _ => r.Left };
@@ -819,11 +820,31 @@ public partial class MainWindow : Window
             Vector P(double t) => horiz ? new Vector(t, fix) : new Vector(fix, t);
             _route.Clear();
             _route.Add(P(s)); _route.Add(P(e));
+            double o0 = horiz ? r.Left : r.Top;
+            _crawlHwnd = wh; _crawlEdge = edge; _crawlS = s - o0; _crawlE = e - o0;   // 记下相对偏移，之后每帧跟着窗口走
             StopPose();
             _wp = 0; _pause = 0; _walking = true; _crawl = true;
             return true;
         }
         return false;
+    }
+
+    // 沿窗口边缘爬时，每帧重新读取窗口位置，路线跟着窗口移动；窗口关闭、最小化或变得太小就放弃，重新随机走
+    void UpdateCrawlFollow()
+    {
+        if (_crawlHwnd == IntPtr.Zero) return;
+        if (!_crawl || !_walking || _route.Count < 2) { _crawlHwnd = IntPtr.Zero; return; }
+        if (!TryWindowRect(_crawlHwnd, out var r)) { _crawlHwnd = IntPtr.Zero; StartRoute(); return; }
+        bool horiz = _crawlEdge is 0 or 2;
+        double fix = _crawlEdge switch { 0 => r.Top, 1 => r.Right, 2 => r.Bottom, _ => r.Left };
+        double o = horiz ? r.Left : r.Top;
+        Vector P(double t)
+        {
+            var v = horiz ? new Vector(t, fix) : new Vector(fix, t);
+            return new Vector(Math.Clamp(v.X, _ax + 30, _ax + _aw - 30), Math.Clamp(v.Y, _ay + 30, _ay + _ah - 30));   // 窗口被拖出活动范围时，宠物停在范围边上
+        }
+        _route[0] = P(o + _crawlS);
+        _route[1] = P(o + _crawlE);
     }
 
     Fly? NearestFly()
@@ -867,6 +888,7 @@ public partial class MainWindow : Window
         if (CheckHidden(now)) { SetInterval(250); return; }   // 有全屏应用时整个暂停：不移动、不响应点击，并降到很低的刷新率
         double speed = 0;
 
+        if (_eat == null && _flies.Count == 0 && !_dragging) UpdateCrawlFollow();
         _chase = !_dash && _eat == null && _flies.Count > 0;
         _follow = FollowMouse && !_dash && _eat == null && _flies.Count == 0;
         if (_sleeping && (_dash || _chase || _follow)) WakeUp();
