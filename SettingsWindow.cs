@@ -75,6 +75,7 @@ public sealed class SettingsWindow : Window
         Check("全屏时自动隐藏", s.AutoHideFullscreen, v => s.AutoHideFullscreen = v, "hide");
         Check("跟随鼠标", s.FollowMouse, v => s.FollowMouse = v, "follow");
         Check("开机自启", s.AutoStart, v => s.AutoStart = v, "autostart");
+        Check("随 CPU 占用变速（电脑越忙跑得越快）", s.CpuReact, v => s.CpuReact = v, "cpu");
         Check("音效（吃东西、冲刺）", s.SoundEnabled, v => s.SoundEnabled = v, "sound");
         Check("启动时自动检查更新", s.AutoCheckUpdate, v => s.AutoCheckUpdate = v, "update");
 

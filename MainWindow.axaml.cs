@@ -904,6 +904,7 @@ public partial class MainWindow : Window
             }
         }
 
+        UpdateCpu(dt);
         PollInput(dt);
         UpdateIdle(dt);
         UpdatePrints(dt);
@@ -1051,8 +1052,43 @@ public partial class MainWindow : Window
             _pet.SegRot![k].Angle = ang * 180 / Math.PI;
         }
     }
+    // ───────── 随 CPU 占用变速 ─────────
+    [DllImport("kernel32.dll")] static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
+
+    bool _cpuReact;
+    double _cpuBoost, _cpuTimer, _cpuTarget;   // 当前加速系数（平滑后）、距下次采样的秒数、目标加速系数
+    long _cpuIdle, _cpuTotal;
+
+    public void SetCpuReact(bool on)
+    {
+        _cpuReact = on;
+        _cpuTimer = 0; _cpuIdle = 0; _cpuTotal = 0; _cpuTarget = 0;
+        if (!on) _cpuBoost = 0;
+    }
+
+    // 每 2 秒读一次整机 CPU 占用，占用 0~100% 对应加速 0~60%；系数平滑过渡，不会突然变快
+    void UpdateCpu(double dt)
+    {
+        if (!_cpuReact) return;
+        if ((_cpuTimer -= dt) <= 0)
+        {
+            _cpuTimer = 2;
+            if (GetSystemTimes(out long idle, out long kernel, out long user))
+            {
+                long total = kernel + user;   // kernel 时间里已经包含 idle
+                if (_cpuTotal > 0 && total > _cpuTotal)
+                {
+                    double load = 1 - (double)(idle - _cpuIdle) / (total - _cpuTotal);
+                    _cpuTarget = Math.Clamp(load, 0, 1) * 0.6;
+                }
+                _cpuIdle = idle; _cpuTotal = total;
+            }
+        }
+        _cpuBoost += (_cpuTarget - _cpuBoost) * Math.Min(1, dt * 1.5);
+    }
+
     // ───────── 睡觉 / 饥饿 / 躲鼠标 / 脚印 / 点击捕获 ─────────
-    double Pace => (_night ? 0.75 : 1.0) * (1 - 0.3 * _hunger);   // 夜里慢一些，饿了也慢一些
+    double Pace => (_night ? 0.75 : 1.0) * (1 - 0.3 * _hunger) * (1 + _cpuBoost);   // 夜里慢一些，饿了也慢一些，CPU 忙时快一些
 
     void StartSleep()
     {

@@ -16,6 +16,7 @@ public sealed class AppSettings
     public bool AutoStart { get; set; } = false;           // 开机自启（计划任务）
     public bool FollowMouse { get; set; } = false;         // 跟随鼠标
     public bool AutoHideFullscreen { get; set; } = true;   // 前台有全屏应用时自动隐藏并暂停
+    public bool CpuReact { get; set; } = false;            // 随 CPU 占用变速：占用越高跑得越快，默认关闭
     public bool SoundEnabled { get; set; } = false;        // 音效（吃东西、冲刺），默认关闭
     public bool AutoCheckUpdate { get; set; } = true;      // 启动后自动检查 GitHub 上的新版本
     public string IgnoredVersion { get; set; } = "";       // 用户选择“忽略此版本”的版本号，自动检查时不再提示

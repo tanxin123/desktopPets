@@ -162,6 +162,7 @@ public partial class App : Application
                 case "开机自启": item.IsChecked = _settings.AutoStart; break;
                 case "自动检查更新": item.IsChecked = _settings.AutoCheckUpdate; break;
                 case "音效": item.IsChecked = _settings.SoundEnabled; break;
+                case "随CPU占用变速": item.IsChecked = _settings.CpuReact; break;
                 default:
                     // 退出快捷键的各个预设项，标题就是快捷键本身
                     if (item.Header is string h && h.Contains('+'))
@@ -219,6 +220,13 @@ public partial class App : Application
         Commit();
     }
 
+    void OnToggleCpu(object? sender, EventArgs e)
+    {
+        _settings.CpuReact = !_settings.CpuReact;
+        MainWin()?.SetCpuReact(_settings.CpuReact);
+        Commit();
+    }
+
     // ───────── 设置窗口 ─────────
     SettingsWindow? _settingsWin;
 
@@ -245,6 +253,7 @@ public partial class App : Application
             case "hide": w?.SetAutoHide(_settings.AutoHideFullscreen); break;
             case "follow": w?.SetFollow(_settings.FollowMouse); break;
             case "sound": SoundFx.Enabled = _settings.SoundEnabled; break;
+            case "cpu": w?.SetCpuReact(_settings.CpuReact); break;
             case "autostart":
                 if (!AutoStart.Set(_settings.AutoStart)) _settings.AutoStart = AutoStart.Exists();   // 注册失败就以系统里的实际状态为准
                 break;
@@ -271,6 +280,7 @@ public partial class App : Application
             win.SetAutoHide(_settings.AutoHideFullscreen);
             win.SetFollow(_settings.FollowMouse);
             SoundFx.Enabled = _settings.SoundEnabled;
+            win.SetCpuReact(_settings.CpuReact);
             _settings.AutoStart = AutoStart.Exists();        // 开机自启以系统里计划任务的实际状态为准
             desktop.MainWindow = win;
             // 窗口打开后才能拿到显示器列表：刷新一次菜单，并在显示器插拔时再刷新
