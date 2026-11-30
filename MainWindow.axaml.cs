@@ -544,7 +544,6 @@ public partial class MainWindow : Window
     void PollInput(double dt)
     {
         bool down = (GetAsyncKeyState(0x01) & 0x8000) != 0;
-        bool ctrl = (GetAsyncKeyState(0x11) & 0x8000) != 0;
         bool have = GetCursorPos(out var c), near = false;
         Vector cur = default;
         if (have)
@@ -554,8 +553,8 @@ public partial class MainWindow : Window
             near = Len(cur - _pos) < Math.Max(90, 170 * _size);
             UpdateDodge(cur, dt);
         }
-        // 光标在宠物附近（睡着时除外）或按住 Ctrl 时，窗口临时接收点击，点击就不会穿到下面的软件
-        SetCapture(have && ((near && !_sleeping) || ctrl));
+        // 只有光标在宠物附近（睡着时除外）时，窗口才临时接收点击；按住 Ctrl 不再拦截，否则别的程序里的 Ctrl+点击会失效
+        SetCapture(have && near && !_sleeping);
         if (down && !_wasDown && !_dash && have)
         {
             var pt = this.PointToClient(new PixelPoint(c.X, c.Y));
