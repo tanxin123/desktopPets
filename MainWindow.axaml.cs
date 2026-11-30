@@ -45,6 +45,7 @@ public partial class MainWindow : Window
         public Canvas[]? Segs;                        // 分节宠物（蜈蚣）的体节，null 表示刚性身体
         public string Food = "fly";                   // 食物种类：fly / crumb / leaf / sugar / worm
         public double FoodScale = 1;                  // 食物显示缩放
+        public double HitR = 100;                     // 抓取 / 点击判定半径（大小档位为“中”时），会再乘以大小系数
         public double SegGap;                         // 相邻体节中心距    // 每侧每条腿的朝向与落点（右侧镜像）
     }
 
@@ -123,7 +124,7 @@ public partial class MainWindow : Window
             View = SpiderPet, Body = SpiderPet.BodyCanvas, Legs = SpiderPet.Legs,
             AntL = SpiderPet.AntennaL, AntR = SpiderPet.AntennaR,
             LenA = 14, LenB = 70, LenC = 84, LenD = 30, Reach = 210, Scale = 0.68, Lead = 1.0,
-            HipX = 14, FoodScale = 0.5,
+            HipX = 14, FoodScale = 0.5, HitR = 110,
             HipY = new double[] { -30, -20, -10, 0 },
             Out = new Vector[] { new(0.7, -0.7), new(1, -0.2), new(1, 0.2), new(0.7, 0.7) },
             Rest = new Vector[] { new(125, -135), new(165, -60), new(165, 40), new(135, 120) },
@@ -133,7 +134,7 @@ public partial class MainWindow : Window
             View = RoachPet, Body = RoachPet.BodyCanvas, Legs = RoachPet.Legs,
             AntL = RoachPet.AntennaL, AntR = RoachPet.AntennaR,
             LenA = 6, LenB = 25, LenC = 31, LenD = 10, Reach = 74, Scale = 0.7, Lead = 0.4,
-            HipX = 10, Food = "crumb",
+            HipX = 10, Food = "crumb", HitR = 60,
             LegScale = new double[] { 0.6, 1, 1 },   // 前、中、后三对腿；前腿缩到 60%
             HipY = new double[] { -22, 4, 30 },
             Out = new Vector[] { new(0.7, -0.7), new(1, 0), new(0.7, 0.7) },
@@ -144,7 +145,7 @@ public partial class MainWindow : Window
             View = BeetlePet, Body = BeetlePet.BodyCanvas, Legs = BeetlePet.Legs,
             AntL = BeetlePet.AntennaL, AntR = BeetlePet.AntennaR,
             LenA = 6, LenB = 22, LenC = 26, LenD = 10, Reach = 62, Scale = 1, Lead = 0.5, StepScale = 0.6,
-            HipX = 16, Food = "leaf",
+            HipX = 16, Food = "leaf", HitR = 55,
             HipY = new double[] { -18, 8, 34 },
             Out = new Vector[] { new(0.7, -0.7), new(1, 0), new(0.7, 0.7) },
             Rest = new Vector[] { new(44, -38), new(56, 8), new(44, 58) },
@@ -154,7 +155,7 @@ public partial class MainWindow : Window
             View = AntPet, Body = AntPet.BodyCanvas, Legs = AntPet.Legs,
             AntL = AntPet.AntennaL, AntR = AntPet.AntennaR,
             LenA = 3, LenB = 17, LenC = 20, LenD = 7, Reach = 48, Scale = 0.7, Lead = 0.5, StepScale = 0.45,   // 整体按 70% 缩小
-            HipX = 4, Food = "sugar",
+            HipX = 4, Food = "sugar", HitR = 32,
             HipY = new double[] { -11, -6, 1 },
             Out = new Vector[] { new(0.7, -0.7), new(1, 0), new(0.7, 0.7) },
             Rest = new Vector[] { new(24, -28), new(31, -4), new(24, 24) },
@@ -164,7 +165,7 @@ public partial class MainWindow : Window
             View = LadybugPet, Body = LadybugPet.BodyCanvas, Legs = LadybugPet.Legs,
             AntL = LadybugPet.AntennaL, AntR = LadybugPet.AntennaR,
             LenA = 4, LenB = 15, LenC = 18, LenD = 7, Reach = 52, Scale = 1, Lead = 0.5, StepScale = 0.5,
-            HipX = 13, Food = "leaf", FoodScale = 0.8,
+            HipX = 13, Food = "leaf", FoodScale = 0.8, HitR = 50,
             HipY = new double[] { -14, 6, 28 },
             Out = new Vector[] { new(0.7, -0.7), new(1, 0), new(0.7, 0.7) },
             Rest = new Vector[] { new(38, -30), new(48, 6), new(38, 42) },
@@ -174,7 +175,7 @@ public partial class MainWindow : Window
             View = CustomPet, Body = CustomPet.BodyCanvas, Legs = CustomPet.Legs,
             AntL = CustomPet.AntennaL, AntR = CustomPet.AntennaR,
             LenA = 5, LenB = 20, LenC = 24, LenD = 8, Reach = 60, Scale = 1, Lead = 0.5, StepScale = 0.55,
-            HipX = 14, Food = "crumb",
+            HipX = 14, Food = "crumb", HitR = 65,
             HipY = new double[] { -16, 6, 28 },
             Out = new Vector[] { new(0.7, -0.7), new(1, 0), new(0.7, 0.7) },
             Rest = new Vector[] { new(42, -34), new(52, 6), new(42, 44) },
@@ -200,7 +201,7 @@ public partial class MainWindow : Window
             View = CentipedePet, Body = CentipedePet.BodyCanvas, Legs = CentipedePet.Legs,
             AntL = CentipedePet.AntennaL, AntR = CentipedePet.AntennaR,
             LenA = 4, LenB = 16, LenC = 18, LenD = 8, Reach = 48, Scale = 1, Lead = 0.3, StepScale = 0.5,
-            HipX = 12, LegScale = cScale, HipY = cHipY, Out = cOut, Rest = cRest,
+            HipX = 12, HitR = 32, LegScale = cScale, HipY = cHipY, Out = cOut, Rest = cRest,
             Segs = CentipedePet.Segments, SegGap = 13, Food = "worm",
         };
         _pets["spider"] = _spider;
@@ -281,6 +282,7 @@ public partial class MainWindow : Window
         _custom.Scale = c.Scale;
         _custom.LegScale = new[] { c.LegScale, c.LegScale, c.LegScale };
         _custom.Food = c.Food;
+        _custom.HitR = c.ImageSize * c.Scale / 2 + 25;   // 自定义宠物的判定半径随图片大小和缩放变化
         ApplySize();
     }
 
@@ -569,7 +571,7 @@ public partial class MainWindow : Window
         {
             var p0 = this.PointToClient(new PixelPoint(c.X, c.Y));
             cur = new Vector(p0.X, p0.Y);
-            near = Len(cur - _pos) < Math.Max(90, 170 * _size);
+            near = HitPet(cur);
             UpdateDodge(cur, dt);
         }
         // 只有光标在宠物附近（睡着时除外）时，窗口才临时接收点击；按住 Ctrl 不再拦截，否则别的程序里的 Ctrl+点击会失效
@@ -577,7 +579,7 @@ public partial class MainWindow : Window
         if (down && !_wasDown && !_dash && have)
         {
             var pt = this.PointToClient(new PixelPoint(c.X, c.Y));
-            if (Len(new Vector(pt.X, pt.Y) - _pos) < Math.Max(90, 170 * _size)) BeginPress(cur);   // 先记下按下，松手算点击（冲刺），移动超过一点距离算拖拽
+            if (HitPet(new Vector(pt.X, pt.Y))) BeginPress(cur);   // 先记下按下，松手算点击（冲刺），移动超过一点距离算拖拽
             else if ((GetAsyncKeyState(0x11) & 0x8000) != 0) AddFly(new Vector(pt.X, pt.Y));   // 只有按住 Ctrl 再点才出苍蝇
         }
         UpdateDrag(down, have, cur);
@@ -1177,6 +1179,17 @@ public partial class MainWindow : Window
         CancelEat();
         _dash = true; _walking = true; _pause = 0;
         _crawl = false; StopPose();
+    }
+
+    // 抓取 / 点击判定：以宠物自身体型 × 所选大小档位为半径；分节宠物（蜈蚣）对每个体节都判断
+    bool HitPet(Vector p)
+    {
+        double r = _pet.HitR * _size;
+        if (Len(p - _pos) < r) return true;
+        if (_pet.Segs != null)
+            foreach (var s in _segPos)
+                if (Len(p - s) < r) return true;
+        return false;
     }
 
     // ───────── 拖拽 ─────────
