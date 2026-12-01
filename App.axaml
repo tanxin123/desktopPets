@@ -61,6 +61,16 @@
                         <NativeMenuItem Header="自动检查更新" CommandParameter="opt:autoupdate" ToggleType="CheckBox" Click="OnToggleAutoUpdate" />
                         <NativeMenuItem Header="检查更新" Click="OnCheckUpdate" />
                         <NativeMenuItem Header="设置…" Click="OnOpenSettings" />
+                        <NativeMenuItem Header="皮肤">
+                            <NativeMenu>
+                                <NativeMenuItem Header="默认" CommandParameter="skin:default" ToggleType="Radio" Click="OnPickSkin" />
+                                <NativeMenuItem Header="红色" CommandParameter="skin:red" ToggleType="Radio" Click="OnPickSkin" />
+                                <NativeMenuItem Header="金色" CommandParameter="skin:gold" ToggleType="Radio" Click="OnPickSkin" />
+                                <NativeMenuItem Header="绿色" CommandParameter="skin:green" ToggleType="Radio" Click="OnPickSkin" />
+                                <NativeMenuItem Header="蓝色" CommandParameter="skin:blue" ToggleType="Radio" Click="OnPickSkin" />
+                                <NativeMenuItem Header="紫色" CommandParameter="skin:purple" ToggleType="Radio" Click="OnPickSkin" />
+                            </NativeMenu>
+                        </NativeMenuItem>
                         <NativeMenuItem Header="语言">
                             <NativeMenu>
                                 <NativeMenuItem Header="中文" CommandParameter="lang:zh" ToggleType="Radio" Click="OnPickLang" />

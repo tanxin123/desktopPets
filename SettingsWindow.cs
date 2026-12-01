@@ -54,6 +54,8 @@ public sealed class SettingsWindow : Window
             new[] { "spider", "roach", "beetle", "ant", "centipede", "ladybug", "custom" }, s.Pet, v => s.Pet = v, "pet"));
         Row("大小", Combo(new[] { "小", "中", "大" }, new[] { "small", "medium", "large" }, s.Size, v => s.Size = v, "size"));
         Row("移动速度", Combo(new[] { "慢速", "正常", "快速" }, new[] { "slow", "normal", "fast" }, s.Speed, v => s.Speed = v, "speed"));
+        Row("皮肤", Combo(new[] { "默认", "红色", "金色", "绿色", "蓝色", "紫色" },
+            new[] { "default", "red", "gold", "green", "blue", "purple" }, s.Skin, v => s.Skin = v, "skin"));
         // 按实际显示器数量生成选项；配置里的序号超出数量时，下拉框显示“所有显示器”，与运行时的回退一致
         int mc = Math.Max(1, monitorCount);
         var monNames = new string[mc + 1];

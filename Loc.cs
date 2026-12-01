@@ -25,6 +25,8 @@ public static class Loc
         ["定时提醒"] = "Reminder", ["5 分钟后提醒"] = "Remind in 5 min", ["15 分钟后提醒"] = "Remind in 15 min",
         ["25 分钟后提醒"] = "Remind in 25 min", ["60 分钟后提醒"] = "Remind in 60 min", ["取消提醒"] = "Cancel reminder",
         ["语言"] = "Language", ["退出"] = "Exit",
+        ["皮肤"] = "Skin", ["默认"] = "Default", ["红色"] = "Red", ["金色"] = "Gold",
+        ["绿色"] = "Green", ["蓝色"] = "Blue", ["紫色"] = "Purple",
         // 对话气泡
         ["好饿…"] = "So hungry...", ["好吃！"] = "Yummy!", ["睡醒啦"] = "Just woke up",
         ["时间到啦！"] = "Time's up!", ["哇！"] = "Whoa!", ["放我下来！"] = "Put me down!",

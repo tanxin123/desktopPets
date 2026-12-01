@@ -48,6 +48,7 @@ public partial class App : Application
         w.SetAutoHide(_settings.AutoHideFullscreen);
         w.SetFollow(_settings.FollowMouse);
         w.SetCpuReact(_settings.CpuReact);
+        w.SetSkin(_settings.Skin);
     }
 
     // 让额外宠物窗口与配置里的 ExtraPets 一致：多的关掉，缺的新开
@@ -226,6 +227,13 @@ public partial class App : Application
 
     readonly Dictionary<NativeMenuItem, string> _menuZh = new();
 
+    void OnPickSkin(object? sender, EventArgs e)
+    {
+        _settings.Skin = KeyOf(sender);
+        foreach (var w in Wins()) w.SetSkin(_settings.Skin);
+        Commit();
+    }
+
     void OnPickLang(object? sender, EventArgs e)
     {
         _settings.Language = KeyOf(sender) == "en" ? "en" : "zh";
@@ -269,6 +277,9 @@ public partial class App : Application
                 case "opt:autoupdate": item.IsChecked = _settings.AutoCheckUpdate; break;
                 case "opt:sound": item.IsChecked = _settings.SoundEnabled; break;
                 case "opt:cpu": item.IsChecked = _settings.CpuReact; break;
+                case string k when k.StartsWith("skin:"):
+                    item.IsChecked = k[5..] == _settings.Skin;
+                    break;
                 case "lang:zh": item.IsChecked = _settings.Language == "zh"; break;
                 case "lang:en": item.IsChecked = _settings.Language == "en"; break;
                 case string k when k.StartsWith("extra:"):
@@ -484,6 +495,7 @@ public partial class App : Application
             case "follow": foreach (var x in Wins()) x.SetFollow(_settings.FollowMouse); break;
             case "sound": SoundFx.Enabled = _settings.SoundEnabled; break;
             case "cpu": foreach (var x in Wins()) x.SetCpuReact(_settings.CpuReact); break;
+            case "skin": foreach (var x in Wins()) x.SetSkin(_settings.Skin); break;
             case "autostart":
                 if (!AutoStart.Set(_settings.AutoStart)) _settings.AutoStart = AutoStart.Exists();   // 注册失败就以系统里的实际状态为准
                 break;
@@ -511,6 +523,7 @@ public partial class App : Application
             win.SetFollow(_settings.FollowMouse);
             SoundFx.Enabled = _settings.SoundEnabled;
             win.SetCpuReact(_settings.CpuReact);
+            win.SetSkin(_settings.Skin);
             Loc.En = _settings.Language == "en";
             _settings.AutoStart = AutoStart.Exists();        // 开机自启以系统里计划任务的实际状态为准
             desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;   // 主窗口关闭就整体退出，不等额外宠物窗口

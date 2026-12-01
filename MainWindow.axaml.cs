@@ -259,6 +259,7 @@ public partial class MainWindow : Window
             FitToAllScreens();
             ApplyArea();
             _opened = true;
+            ApplySkin();   // 样式要等窗口打开后才生效，所以皮肤在这里才能着色
             InstallMouseHook();
             // 缩放（DPI）变化或显示器插拔后，重新铺满虚拟桌面并重算活动范围
             ScalingChanged += (_, _) => Dispatcher.UIThread.Post(RefitDesktop);
@@ -1446,6 +1447,19 @@ public partial class MainWindow : Window
         foreach (var p in _pets.Values) p.BodySc.ScaleX = p.BodySc.ScaleY = p.Scale * _size;
         if (_centipede.SegSc != null)
             foreach (var sc in _centipede.SegSc) sc.ScaleX = sc.ScaleY = _size;
+    }
+
+    string _skin = "default";
+
+    public void SetSkin(string s)
+    {
+        _skin = s;
+        if (_opened) ApplySkin();
+    }
+
+    void ApplySkin()
+    {
+        foreach (var p in _pets.Values) Skin.Apply(p.View, _skin);
     }
 
     public void SetSpeed(string s)
