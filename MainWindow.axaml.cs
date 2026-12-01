@@ -101,6 +101,7 @@ public partial class MainWindow : Window
     bool _sleeping, _night, _capturing;                         // 睡觉中 / 夜间 / 窗口正在接收点击
     double _sleepT, _hunger, _timeCheck, _dodgeCd, _curPrevT = -1;   // 睡眠剩余时间；饥饿 0~1；时段检查计时；躲鼠标冷却；上次光标采样时间
     Vector _curPrev;
+    double _hoverCd, _hoverT;   // 悬停反应的冷却；光标在宠物身上停留的时间
     IntPtr _hwnd;
     TextBlock? _zzz;
     Border? _bubble; TextBlock? _bubbleText;   // 对话气泡
@@ -587,6 +588,7 @@ public partial class MainWindow : Window
             near = HitPet(cur);
             UpdateDodge(cur, dt);
         }
+        UpdateHover(have ? cur : default, have && near, dt);
         // 只有光标在宠物附近（睡着时除外）时，窗口才临时接收点击；按住 Ctrl 不再拦截，否则别的程序里的 Ctrl+点击会失效
         SetCapture(have && ((near && !_sleeping) || _pressing || _dragging));   // 按住或拖动期间一直接收点击，光标移出宠物范围也不会漏
         if (down && !_wasDown && !_dash && have)
@@ -602,6 +604,24 @@ public partial class MainWindow : Window
         foreach (var vk in _hotVks)
             if ((GetAsyncKeyState(vk) & 0x8000) == 0) { pressed = false; break; }
         if (pressed && IsPrimary) Close();
+    }
+
+    // 悬停反应：光标在宠物身上停留约 0.6 秒，宠物静止时转头看向光标并抖触角；之后冷却 6 秒
+    void UpdateHover(Vector cur, bool near, double dt)
+    {
+        if (_hoverCd > 0) _hoverCd -= dt;
+        bool still = !_walking && !_dash && !_chase && _eat == null && !_dragging && !_pressing;
+        if (!near || !still || _sleeping || (GetAsyncKeyState(0x01) & 0x8000) != 0) { _hoverT = 0; return; }
+        _hoverT += dt;
+        if (_hoverT < 0.6 || _hoverCd > 0) return;
+        _hoverCd = 6; _hoverT = 0;
+        var d = cur - _pos;
+        if (Len(d) > 8)
+        {
+            _look = true;
+            _lookTarget = Math.Atan2(d.X, -d.Y);
+        }
+        _twitchT = 0.7;
     }
 
     // ───────── 苍蝇 ─────────
