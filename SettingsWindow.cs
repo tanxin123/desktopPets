@@ -77,6 +77,7 @@ public sealed class SettingsWindow : Window
         Check("启用喂食（按住 Ctrl 点击放食物）", s.FeedingEnabled, v => s.FeedingEnabled = v, "feeding");
         Check("全屏时自动隐藏", s.AutoHideFullscreen, v => s.AutoHideFullscreen = v, "hide");
         Check("跟随鼠标", s.FollowMouse, v => s.FollowMouse = v, "follow");
+        Check("逗宠物模式（光标当逗猫棒，扑到计分）", s.PlayMode, v => s.PlayMode = v, "play");
         Check("开机自启", s.AutoStart, v => s.AutoStart = v, "autostart");
         Check("随 CPU 占用变速（电脑越忙跑得越快）", s.CpuReact, v => s.CpuReact = v, "cpu");
         Check("音效（吃东西、冲刺）", s.SoundEnabled, v => s.SoundEnabled = v, "sound");
@@ -85,7 +86,7 @@ public sealed class SettingsWindow : Window
         var st = Stats.Cur;
         panel.Children.Add(new TextBlock
         {
-            Text = Loc.F("统计（打开设置时的数值）：喂食 {0} 次，冲刺 {1} 次，被拖拽 {2} 次，累计走了约 {3:0.0} 千像素，陪伴 {4:0.0} 小时", st.Feeds, st.Dashes, st.Drags, st.Distance / 1000, st.Seconds / 3600),
+            Text = Loc.F("统计（打开设置时的数值）：喂食 {0} 次，冲刺 {1} 次，被拖拽 {2} 次，扑到光标 {5} 次，累计走了约 {3:0.0} 千像素，陪伴 {4:0.0} 小时", st.Feeds, st.Dashes, st.Drags, st.Distance / 1000, st.Seconds / 3600, st.Catches),
             TextWrapping = Avalonia.Media.TextWrapping.Wrap,
             FontSize = 12,
             Opacity = 0.7,

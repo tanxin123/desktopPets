@@ -24,6 +24,8 @@ public static class Loc
         ["同时出现的宠物（最多 4 只）"] = "Extra pets (up to 4)",
         ["定时提醒"] = "Reminder", ["5 分钟后提醒"] = "Remind in 5 min", ["15 分钟后提醒"] = "Remind in 15 min",
         ["25 分钟后提醒"] = "Remind in 25 min", ["60 分钟后提醒"] = "Remind in 60 min", ["取消提醒"] = "Cancel reminder",
+        ["逗宠物模式"] = "Play mode", ["逗宠物模式（光标当逗猫棒，扑到计分）"] = "Play mode (cursor as a toy, score pounces)",
+        ["抓到啦！第 {0} 次"] = "Got it! #{0}",
         ["语言"] = "Language", ["退出"] = "Exit",
         ["皮肤"] = "Skin", ["默认"] = "Default", ["红色"] = "Red", ["金色"] = "Gold",
         ["绿色"] = "Green", ["蓝色"] = "Blue", ["紫色"] = "Purple",
@@ -61,7 +63,7 @@ public static class Loc
         ["启用喂食（按住 Ctrl 点击放食物）"] = "Enable feeding (Ctrl+click to place food)",
         ["随 CPU 占用变速（电脑越忙跑得越快）"] = "Speed up with CPU load",
         ["音效（吃东西、冲刺）"] = "Sound (eating, dashing)", ["启动时自动检查更新"] = "Check for updates on startup",
-        ["统计（打开设置时的数值）：喂食 {0} 次，冲刺 {1} 次，被拖拽 {2} 次，累计走了约 {3:0.0} 千像素，陪伴 {4:0.0} 小时"] = "Stats (at the time settings opened): fed {0} times, dashed {1} times, dragged {2} times, walked about {3:0.0}k pixels, together {4:0.0} hours",
+        ["统计（打开设置时的数值）：喂食 {0} 次，冲刺 {1} 次，被拖拽 {2} 次，扑到光标 {5} 次，累计走了约 {3:0.0} 千像素，陪伴 {4:0.0} 小时"] = "Stats (at the time settings opened): fed {0} times, dashed {1} times, dragged {2} times, pounced on the cursor {5} times, walked about {3:0.0}k pixels, together {4:0.0} hours",
     };
 
     // 翻译一段文字；中文模式或表里没有时原样返回

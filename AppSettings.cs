@@ -19,6 +19,7 @@ public sealed class AppSettings
     public bool FollowMouse { get; set; } = false;         // 跟随鼠标
     public bool AutoHideFullscreen { get; set; } = true;   // 前台有全屏应用时自动隐藏并暂停
     public List<string> ExtraPets { get; set; } = new();   // 同时出现的额外宠物（最多 4 只），每只一个透明窗口
+    public bool PlayMode { get; set; } = false;            // 逗宠物模式：宠物追光标并扑咬计分，默认关闭
     public string Skin { get; set; } = "default";           // default / red / gold / green / blue / purple，给宠物重新着色
     public string Language { get; set; } = "zh";           // zh / en，菜单、弹窗和设置窗口的显示语言
     public bool CpuReact { get; set; } = false;            // 随 CPU 占用变速：占用越高跑得越快，默认关闭

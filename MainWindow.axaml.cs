@@ -885,6 +885,48 @@ public partial class MainWindow : Window
         return speed;
     }
 
+    // ───────── 逗宠物模式（光标当逗猫棒）─────────
+    bool _play;
+    double _playCd;   // 两次“扑到”之间的冷却（秒）
+
+    public void SetPlay(bool on)
+    {
+        if (_play == on) return;
+        _play = on;
+        _following = false; _crawl = false;
+        if (on) StopPose();
+        else if (_eat == null && _flies.Count == 0 && !FollowMouse) StartRoute();
+    }
+
+    // 宠物比跟随模式更快地追光标；离光标不到 45 像素就扑一下（计 1 分，冷却 1.5 秒），之后继续追
+    double UpdatePlay(double dt)
+    {
+        if (_playCd > 0) _playCd -= dt;
+        if (!TryCursor(out var cur)) return 0;
+        var d = cur - _pos;
+        double dist = Len(d);
+        _crawl = false;
+        if (dist < 45 * _size)
+        {
+            _walking = false;
+            if (_playCd <= 0)
+            {
+                _playCd = 1.5;
+                Stats.Cur.Catches++;
+                SoundFx.Play("dash");
+                Say(Loc.F("抓到啦！第 {0} 次", Stats.Cur.Catches), 1.5);
+            }
+            return 0;
+        }
+        _walking = true;
+        double diff = Wrap(Math.Atan2(d.X, -d.Y) - _heading);
+        double turn = ChaseTurn * dt;
+        _heading += Math.Clamp(diff, -turn, turn);
+        double speed = BaseSpeed * 1.5 * Math.Clamp(1 - Math.Abs(diff) / 1.3, 0.3, 1.0);
+        _pos += Fwd(_heading) * (speed * dt);
+        return speed;
+    }
+
     // ───────── 攀爬窗口边缘 ─────────
     delegate bool EnumProc(IntPtr h, IntPtr lp);
     [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc cb, IntPtr lp);
@@ -1020,13 +1062,13 @@ public partial class MainWindow : Window
 
         if (_eat == null && _flies.Count == 0 && !_dragging) UpdateCrawlFollow(dt);
         _chase = !_dash && _eat == null && _flies.Count > 0;
-        _follow = FollowMouse && !_dash && _eat == null && _flies.Count == 0;
+        _follow = (FollowMouse || _play) && !_dash && _eat == null && _flies.Count == 0;
         if (_sleeping && (_dash || _chase || _follow)) WakeUp();
         if (_chase) { _walking = true; _pause = 0; }
 
         if (_dragging) speed = 0;   // 被拖着走时位置由 PollInput 控制
         else if (_eat != null) UpdateEating(dt);
-        else if (_follow) speed = UpdateFollow(dt);
+        else if (_follow) speed = _play ? UpdatePlay(dt) : UpdateFollow(dt);
         else if (_walking)
         {
             if (_pause > 0) _pause -= dt;

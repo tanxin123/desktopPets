@@ -9,6 +9,7 @@ public sealed class Stats
 {
     public long Feeds { get; set; }        // 吃完的食物份数
     public long Dashes { get; set; }       // 被点击冲刺的次数
+    public long Catches { get; set; }      // 逗宠物模式里扑到光标的次数
     public long Drags { get; set; }        // 被拖拽的次数
     public double Distance { get; set; }   // 累计走过的距离（屏幕像素，拖拽不计）
     public double Seconds { get; set; }    // 累计陪伴时长（秒，全屏隐藏期间不计）

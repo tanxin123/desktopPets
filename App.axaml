@@ -56,6 +56,7 @@
                         <NativeMenuItem Header="启用喂食" CommandParameter="opt:feeding" ToggleType="CheckBox" Click="OnToggleFeeding" />
                         <NativeMenuItem Header="全屏时自动隐藏" CommandParameter="opt:hide" ToggleType="CheckBox" Click="OnToggleAutoHide" />
                         <NativeMenuItem Header="跟随鼠标" CommandParameter="opt:follow" ToggleType="CheckBox" Click="OnToggleFollow" />
+                        <NativeMenuItem Header="逗宠物模式" CommandParameter="opt:play" ToggleType="CheckBox" Click="OnTogglePlay" />
                         <NativeMenuItem Header="开机自启" CommandParameter="opt:autostart" ToggleType="CheckBox" Click="OnToggleAutoStart" />
                         <NativeMenuItem Header="音效" CommandParameter="opt:sound" ToggleType="CheckBox" Click="OnToggleSound" />
                         <NativeMenuItem Header="随CPU占用变速" CommandParameter="opt:cpu" ToggleType="CheckBox" Click="OnToggleCpu" />

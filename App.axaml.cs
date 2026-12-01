@@ -47,6 +47,7 @@ public partial class App : Application
         w.SetFeeding(_settings.FeedingEnabled);
         w.SetAutoHide(_settings.AutoHideFullscreen);
         w.SetFollow(_settings.FollowMouse);
+        w.SetPlay(_settings.PlayMode);
         w.SetCpuReact(_settings.CpuReact);
         w.SetSkin(_settings.Skin);
     }
@@ -176,6 +177,13 @@ public partial class App : Application
         Commit();
     }
 
+    void OnTogglePlay(object? sender, EventArgs e)
+    {
+        _settings.PlayMode = !_settings.PlayMode;
+        foreach (var w in Wins()) w.SetPlay(_settings.PlayMode);
+        Commit();
+    }
+
     void OnToggleAutoStart(object? sender, EventArgs e)
     {
         bool want = !_settings.AutoStart;
@@ -275,6 +283,7 @@ public partial class App : Application
                 case "opt:feeding": item.IsChecked = _settings.FeedingEnabled; break;
                 case "opt:hide": item.IsChecked = _settings.AutoHideFullscreen; break;
                 case "opt:follow": item.IsChecked = _settings.FollowMouse; break;
+                case "opt:play": item.IsChecked = _settings.PlayMode; break;
                 case "opt:autostart": item.IsChecked = _settings.AutoStart; break;
                 case "opt:autoupdate": item.IsChecked = _settings.AutoCheckUpdate; break;
                 case "opt:sound": item.IsChecked = _settings.SoundEnabled; break;
@@ -495,6 +504,7 @@ public partial class App : Application
             case "feeding": foreach (var x in Wins()) x.SetFeeding(_settings.FeedingEnabled); break;
             case "hide": foreach (var x in Wins()) x.SetAutoHide(_settings.AutoHideFullscreen); break;
             case "follow": foreach (var x in Wins()) x.SetFollow(_settings.FollowMouse); break;
+            case "play": foreach (var x in Wins()) x.SetPlay(_settings.PlayMode); break;
             case "sound": SoundFx.Enabled = _settings.SoundEnabled; break;
             case "cpu": foreach (var x in Wins()) x.SetCpuReact(_settings.CpuReact); break;
             case "skin": foreach (var x in Wins()) x.SetSkin(_settings.Skin); break;
@@ -523,6 +533,7 @@ public partial class App : Application
             win.SetFeeding(_settings.FeedingEnabled);
             win.SetAutoHide(_settings.AutoHideFullscreen);
             win.SetFollow(_settings.FollowMouse);
+            win.SetPlay(_settings.PlayMode);
             SoundFx.Enabled = _settings.SoundEnabled;
             win.SetCpuReact(_settings.CpuReact);
             win.SetSkin(_settings.Skin);
