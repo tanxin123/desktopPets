@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -10,7 +11,7 @@ public sealed class SettingsWindow : Window
 {
     public SettingsWindow(AppSettings s, Action<string> onChanged, int monitorCount = 1)
     {
-        Title = "桌面宠物 设置";
+        Title = Loc.T("桌面宠物 设置");
         Width = 380;
         SizeToContent = SizeToContent.Height;
         CanResize = false;
@@ -23,7 +24,7 @@ public sealed class SettingsWindow : Window
         void Row(string label, Control c)
         {
             var g = new Grid { ColumnDefinitions = new ColumnDefinitions("90,*") };
-            g.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center });
+            g.Children.Add(new TextBlock { Text = Loc.T(label), VerticalAlignment = VerticalAlignment.Center });
             Grid.SetColumn(c, 1);
             g.Children.Add(c);
             panel.Children.Add(g);
@@ -31,7 +32,7 @@ public sealed class SettingsWindow : Window
 
         ComboBox Combo(string[] names, string[] keys, string cur, Action<string> set, string key)
         {
-            var cb = new ComboBox { ItemsSource = names, HorizontalAlignment = HorizontalAlignment.Stretch };
+            var cb = new ComboBox { ItemsSource = names.Select(n => Loc.T(n)).ToArray(), HorizontalAlignment = HorizontalAlignment.Stretch };
             cb.SelectedIndex = Math.Max(0, Array.IndexOf(keys, cur));
             cb.SelectionChanged += (_, _) =>
             {
@@ -44,7 +45,7 @@ public sealed class SettingsWindow : Window
 
         void Check(string text, bool cur, Action<bool> set, string key)
         {
-            var c = new CheckBox { Content = text, IsChecked = cur };
+            var c = new CheckBox { Content = Loc.T(text), IsChecked = cur };
             c.IsCheckedChanged += (_, _) => { set(c.IsChecked == true); onChanged(key); };
             panel.Children.Add(c);
         }
@@ -61,7 +62,7 @@ public sealed class SettingsWindow : Window
         for (int i = 1; i <= mc; i++) { monNames[i] = $"显示器 {i}"; monKeys[i] = i.ToString(); }
         Row("活动范围", Combo(monNames, monKeys, s.Monitor.ToString(), v => s.Monitor = int.Parse(v), "monitor"));
 
-        var hk = new TextBox { Text = s.ExitHotkey, Watermark = "例如 Ctrl+Shift+Q" };
+        var hk = new TextBox { Text = s.ExitHotkey, Watermark = Loc.T("例如 Ctrl+Shift+Q") };
         hk.LostFocus += (_, _) =>
         {
             string t = (hk.Text ?? "").Trim();
@@ -82,13 +83,13 @@ public sealed class SettingsWindow : Window
         var st = Stats.Cur;
         panel.Children.Add(new TextBlock
         {
-            Text = $"统计（打开设置时的数值）：喂食 {st.Feeds} 次，冲刺 {st.Dashes} 次，被拖拽 {st.Drags} 次，累计走了约 {st.Distance / 1000:0.0} 千像素，陪伴 {st.Seconds / 3600:0.0} 小时",
+            Text = Loc.F("统计（打开设置时的数值）：喂食 {0} 次，冲刺 {1} 次，被拖拽 {2} 次，累计走了约 {3:0.0} 千像素，陪伴 {4:0.0} 小时", st.Feeds, st.Dashes, st.Drags, st.Distance / 1000, st.Seconds / 3600),
             TextWrapping = Avalonia.Media.TextWrapping.Wrap,
             FontSize = 12,
             Opacity = 0.7,
         });
 
-        var close = new Button { Content = "关闭", HorizontalAlignment = HorizontalAlignment.Right };
+        var close = new Button { Content = Loc.T("关闭"), HorizontalAlignment = HorizontalAlignment.Right };
         close.Click += (_, _) => Close();
         panel.Children.Add(close);
         Content = panel;

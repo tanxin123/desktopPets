@@ -1238,7 +1238,7 @@ public partial class MainWindow : Window
     void Say(string text, double secs = 2.5)
     {
         if (_bubble == null || _bubbleText == null) return;
-        _bubbleText.Text = text;
+        _bubbleText.Text = Loc.T(text);
         _bubbleT = secs;
         _bubble.Opacity = 1;
         _bubble.IsVisible = true;

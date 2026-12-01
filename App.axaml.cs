@@ -312,11 +312,11 @@ public partial class App : Application
         var cur = UpdateChecker.Current;
         if (latest <= cur)
         {
-            if (manual) Notice("检查更新", $"已是最新版本（v{cur.Major}.{cur.Minor}.{cur.Build}）。");
+            if (manual) Notice("检查更新", Loc.F("已是最新版本（v{0}）。", $"{cur.Major}.{cur.Minor}.{cur.Build}"));
             return;
         }
         if (!manual && _settings.IgnoredVersion == tag) return;
-        new NoticeWindow("发现新版本", $"桌面宠物有新版本 {tag}，当前是 v{cur.Major}.{cur.Minor}.{cur.Build}。",
+        new NoticeWindow("发现新版本", Loc.F("桌面宠物有新版本 {0}，当前是 v{1}。", tag, $"{cur.Major}.{cur.Minor}.{cur.Build}"),
             ("立即更新", () => _ = SelfUpdate(tag)),
             ("前往下载", () => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })),
             ("忽略此版本", () => { _settings.IgnoredVersion = tag; _settings.Save(); }),
@@ -360,7 +360,7 @@ public partial class App : Application
             Process.Start(new ProcessStartInfo("cmd.exe", $"/c \"{bat}\"") { CreateNoWindow = true, UseShellExecute = false });
             (ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Shutdown();
         }
-        catch (Exception ex) { Notice("立即更新", "启动更新失败：" + ex.Message); }
+        catch (Exception ex) { Notice("立即更新", Loc.T("启动更新失败：") + ex.Message); }
     }
 
     void OnToggleSound(object? sender, EventArgs e)
@@ -386,12 +386,12 @@ public partial class App : Application
         if (!int.TryParse(KeyOf(sender), out int min) || min <= 0) return;
         _remindCts?.Cancel();
         var cts = _remindCts = new CancellationTokenSource();
-        Notice("定时提醒", $"已设置，{min} 分钟后提醒你。");
+        Notice("定时提醒", Loc.F("已设置，{0} 分钟后提醒你。", min));
         try { await Task.Delay(TimeSpan.FromMinutes(min), cts.Token); }
         catch (TaskCanceledException) { return; }
         if (_remindCts == cts) _remindCts = null;
         MainWin()?.GoToCursor();
-        new NoticeWindow("定时提醒", $"{min} 分钟到了。", ("知道了", null)).Show();
+        new NoticeWindow("定时提醒", Loc.F("{0} 分钟到了。", min), ("知道了", null)).Show();
     }
 
     void OnCancelRemind(object? sender, EventArgs e)
@@ -423,9 +423,9 @@ public partial class App : Application
                     zip.CreateEntryFromFile(p, f);
                     n++;
                 }
-            Notice("导出配置", $"已导出 {n} 个文件到桌面：桌面宠物配置备份.zip");
+            Notice("导出配置", Loc.F("已导出 {0} 个文件到桌面：桌面宠物配置备份.zip", n));
         }
-        catch (Exception ex) { Notice("导出配置", "导出失败：" + ex.Message); }
+        catch (Exception ex) { Notice("导出配置", Loc.T("导出失败：") + ex.Message); }
     }
 
     // 从桌面的备份 zip 恢复，只认白名单里的三个文件名；导入后退出，由用户重新启动
@@ -445,10 +445,10 @@ public partial class App : Application
                     n++;
                 }
             if (n == 0) { Notice("导入配置", "备份里没有可用的配置文件。"); return; }
-            new NoticeWindow("导入配置", $"已导入 {n} 个文件。程序现在退出，请重新启动让配置生效。",
+            new NoticeWindow("导入配置", Loc.F("已导入 {0} 个文件。程序现在退出，请重新启动让配置生效。", n),
                 ("退出", () => (ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Shutdown())).Show();
         }
-        catch (Exception ex) { Notice("导入配置", "导入失败：" + ex.Message); }
+        catch (Exception ex) { Notice("导入配置", Loc.T("导入失败：") + ex.Message); }
     }
 
     // ───────── 设置窗口 ─────────
