@@ -300,9 +300,50 @@ public partial class App : Application
         }
         if (!manual && _settings.IgnoredVersion == tag) return;
         new NoticeWindow("发现新版本", $"桌面宠物有新版本 {tag}，当前是 v{cur.Major}.{cur.Minor}.{cur.Build}。",
+            ("立即更新", () => _ = SelfUpdate(tag)),
             ("前往下载", () => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })),
             ("忽略此版本", () => { _settings.IgnoredVersion = tag; _settings.Save(); }),
             ("稍后", null)).Show();
+    }
+
+    // 下载新版本 exe，成功后让用户确认重启；失败就提示去网页下载
+    async Task SelfUpdate(string tag)
+    {
+        if (!UpdateChecker.CanSelfUpdate) { Notice("立即更新", "当前运行的文件不是 DesktopPet.exe，不支持应用内更新，请点“前往下载”。"); return; }
+        Notice("立即更新", "正在后台下载新版本，完成后会再提示你。");
+        string? file = await UpdateChecker.DownloadAsync(tag);
+        if (file == null) { Notice("立即更新", "下载失败或文件校验未通过，请点“前往下载”从网页更新。"); return; }
+        new NoticeWindow("立即更新", "新版本已下载。点“重启并更新”后程序会退出，替换文件并自动重新启动。",
+            ("重启并更新", () => RestartWithUpdate(file)),
+            ("稍后", null)).Show();
+    }
+
+    // 启动一个隐藏的批处理：等本进程退出 → 用新文件覆盖旧 exe（失败重试）→ 重新启动 → 删除自己；本进程随后退出
+    void RestartWithUpdate(string newFile)
+    {
+        try
+        {
+            string target = Environment.ProcessPath!;
+            string bat = Path.Combine(Path.GetTempPath(), "desktoppet_update.bat");
+            string script =
+                "@echo off\r\n" +
+                "set n=0\r\n" +
+                ":wait\r\n" +
+                $"tasklist /FI \"PID eq {Environment.ProcessId}\" 2>nul | find \"{Environment.ProcessId}\" >nul && (ping -n 2 127.0.0.1 >nul & goto wait)\r\n" +
+                ":move\r\n" +
+                $"move /Y \"{newFile}\" \"{target}\" >nul 2>&1 && goto start\r\n" +
+                "set /a n+=1\r\n" +
+                "if %n% GEQ 15 exit /b 1\r\n" +
+                "ping -n 2 127.0.0.1 >nul\r\n" +
+                "goto move\r\n" +
+                ":start\r\n" +
+                $"start \"\" \"{target}\"\r\n" +
+                "del \"%~f0\"\r\n";
+            File.WriteAllText(bat, script, System.Text.Encoding.Default);
+            Process.Start(new ProcessStartInfo("cmd.exe", $"/c \"{bat}\"") { CreateNoWindow = true, UseShellExecute = false });
+            (ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Shutdown();
+        }
+        catch (Exception ex) { Notice("立即更新", "启动更新失败：" + ex.Message); }
     }
 
     void OnToggleSound(object? sender, EventArgs e)
