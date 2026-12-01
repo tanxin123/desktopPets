@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -340,6 +342,55 @@ public partial class App : Application
         _remindCts?.Cancel();
         _remindCts = null;
         Notice("定时提醒", had ? "已取消提醒。" : "当前没有待提醒的事项。");
+    }
+
+    // ───────── 配置导入 / 导出 ─────────
+    static string DataDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DesktopPet");
+    static string BackupPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "桌面宠物配置备份.zip");
+    static readonly string[] BackupFiles = { "settings.json", "custom.json", "custom.png" };
+
+    // 把配置文件和自定义宠物的图片打成桌面上的 zip；已有同名备份会被覆盖
+    void OnExportConfig(object? sender, EventArgs e)
+    {
+        try
+        {
+            _settings.Save();
+            if (File.Exists(BackupPath)) File.Delete(BackupPath);
+            int n = 0;
+            using (var zip = ZipFile.Open(BackupPath, ZipArchiveMode.Create))
+                foreach (var f in BackupFiles)
+                {
+                    string p = Path.Combine(DataDir, f);
+                    if (!File.Exists(p)) continue;
+                    zip.CreateEntryFromFile(p, f);
+                    n++;
+                }
+            Notice("导出配置", $"已导出 {n} 个文件到桌面：桌面宠物配置备份.zip");
+        }
+        catch (Exception ex) { Notice("导出配置", "导出失败：" + ex.Message); }
+    }
+
+    // 从桌面的备份 zip 恢复，只认白名单里的三个文件名；导入后退出，由用户重新启动
+    void OnImportConfig(object? sender, EventArgs e)
+    {
+        if (!File.Exists(BackupPath)) { Notice("导入配置", "桌面上没有找到“桌面宠物配置备份.zip”。"); return; }
+        try
+        {
+            int n = 0;
+            Directory.CreateDirectory(DataDir);
+            using (var zip = ZipFile.OpenRead(BackupPath))
+                foreach (var f in BackupFiles)
+                {
+                    var entry = zip.GetEntry(f);
+                    if (entry == null) continue;
+                    entry.ExtractToFile(Path.Combine(DataDir, f), true);
+                    n++;
+                }
+            if (n == 0) { Notice("导入配置", "备份里没有可用的配置文件。"); return; }
+            new NoticeWindow("导入配置", $"已导入 {n} 个文件。程序现在退出，请重新启动让配置生效。",
+                ("退出", () => (ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Shutdown())).Show();
+        }
+        catch (Exception ex) { Notice("导入配置", "导入失败：" + ex.Message); }
     }
 
     // ───────── 设置窗口 ─────────

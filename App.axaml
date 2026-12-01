@@ -61,6 +61,8 @@
                         <NativeMenuItem Header="自动检查更新" CommandParameter="opt:autoupdate" ToggleType="CheckBox" Click="OnToggleAutoUpdate" />
                         <NativeMenuItem Header="检查更新" Click="OnCheckUpdate" />
                         <NativeMenuItem Header="设置…" Click="OnOpenSettings" />
+                        <NativeMenuItem Header="导出配置到桌面" Click="OnExportConfig" />
+                        <NativeMenuItem Header="从桌面导入配置" Click="OnImportConfig" />
                         <NativeMenuItem Header="同时出现的宠物（最多 4 只）">
                             <NativeMenu>
                                 <NativeMenuItem Header="蜘蛛" CommandParameter="extra:spider" ToggleType="CheckBox" Click="OnToggleExtra" />
