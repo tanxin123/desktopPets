@@ -103,6 +103,9 @@ public partial class MainWindow : Window
     Vector _curPrev;
     IntPtr _hwnd;
     TextBlock? _zzz;
+    Border? _bubble; TextBlock? _bubbleText;   // 对话气泡
+    double _bubbleT;                           // 气泡剩余显示时间（秒）
+    bool _hungrySaid;                          // 这一轮饥饿是否已经喊过“好饿”
     sealed class Print { public Avalonia.Controls.Shapes.Ellipse E = null!; public double Life; }
     readonly List<Print> _prints = new();
     sealed class Web { public Canvas C = null!; public double Life; }
@@ -239,6 +242,14 @@ public partial class MainWindow : Window
 
         _zzz = new TextBlock { Text = "Z z z", FontSize = 18, FontWeight = FontWeight.Bold, Foreground = new SolidColorBrush(Color.Parse("#CC7FB2FF")), IsVisible = false, IsHitTestVisible = false };
         Stage.Children.Add(_zzz);
+        _bubbleText = new TextBlock { FontSize = 13, Foreground = Brushes.Black, TextWrapping = TextWrapping.NoWrap };
+        _bubble = new Border
+        {
+            Child = _bubbleText, Background = new SolidColorBrush(Color.Parse("#F2FFFFFF")),
+            BorderBrush = new SolidColorBrush(Color.Parse("#66000000")), BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(8), Padding = new Thickness(8, 3), IsVisible = false, IsHitTestVisible = false,
+        };
+        Stage.Children.Add(_bubble);
         Closed += (_, _) => Stats.Cur.Save();   // 退出时保存统计
         SetPet("spider");
 
@@ -300,6 +311,8 @@ public partial class MainWindow : Window
         bool still = !_walking && !_dash && !_chase && _eat == null && !_dragging;
 
         _hunger = Math.Min(1, _hunger + dt / 480);   // 约 8 分钟饿满
+        if (_hunger > 0.75 && !_hungrySaid) { _hungrySaid = true; Say("好饿…"); }
+        else if (_hunger < 0.4) _hungrySaid = false;
         if ((_timeCheck -= dt) <= 0) { _timeCheck = 30; int hr = DateTime.Now.Hour; _night = hr >= 23 || hr < 6; }
         if (_sleeping)
         {
@@ -726,6 +739,7 @@ public partial class MainWindow : Window
         Stage.Children.Remove(f.C); _flies.Remove(f);
         _hunger = Math.Max(0, _hunger - 0.6);   // 吃饱一点
         Stats.Cur.Feeds++;
+        Say("好吃！");
         _eat = null;
         foreach (var l in _legs) l.Held = false;
         if (_flies.Count == 0) { StartRoute(); _pause = 0.6; }
@@ -934,6 +948,7 @@ public partial class MainWindow : Window
         UpdateIdle(dt);
         UpdatePrints(dt);
         UpdateWebs(dt);
+        UpdateBubble(dt);
         UpdateChain();
         UpdateLegs(dt, speed);
         if (_statPos.X >= 0 && !_dragging) Stats.Cur.Distance += Len(_pos - _statPos);
@@ -1126,9 +1141,33 @@ public partial class MainWindow : Window
     void WakeUp()
     {
         _sleeping = false;
+        Say("睡醒啦");
         _idleWait = IdleMin;
         ApplySize();   // 去掉呼吸造成的缩放偏差
         if (_zzz != null) _zzz.IsVisible = false;
+    }
+
+    // 在宠物头顶冒一句话，默认显示 2.5 秒；新的话会顶掉旧的
+    void Say(string text, double secs = 2.5)
+    {
+        if (_bubble == null || _bubbleText == null) return;
+        _bubbleText.Text = text;
+        _bubbleT = secs;
+        _bubble.Opacity = 1;
+        _bubble.IsVisible = true;
+        Canvas.SetLeft(_bubble, _pos.X + 20 * _size);
+        Canvas.SetTop(_bubble, _pos.Y - 72 * _size);
+    }
+
+    // 气泡跟着宠物走，最后 0.5 秒淡出
+    void UpdateBubble(double dt)
+    {
+        if (_bubble == null || _bubbleT <= 0) return;
+        _bubbleT -= dt;
+        if (_bubbleT <= 0) { _bubble.IsVisible = false; return; }
+        _bubble.Opacity = Math.Min(1, _bubbleT / 0.5);
+        Canvas.SetLeft(_bubble, _pos.X + 20 * _size);
+        Canvas.SetTop(_bubble, _pos.Y - 72 * _size);
     }
 
     void UpdateZzz()
@@ -1158,6 +1197,7 @@ public partial class MainWindow : Window
     {
         if (_dragging || !TryCursor(out var cur)) return;
         if (_sleeping) WakeUp();
+        Say("时间到啦！", 4);
         _dashTarget = new Vector(
             Math.Clamp(cur.X, _ax + 40, _ax + _aw - 40),
             Math.Clamp(cur.Y, _ay + 40, _ay + _ah - 40));
@@ -1175,6 +1215,7 @@ public partial class MainWindow : Window
             Math.Clamp(_pos.X + u.X * dist, _ax + 80, _ax + _aw - 80),
             Math.Clamp(_pos.Y + u.Y * dist, _ay + 80, _ay + _ah - 80));
         _dodgeCd = 4;
+        Say("哇！", 1.5);
         SoundFx.Play("dash");
         CancelEat();
         _dash = true; _walking = true; _pause = 0;
@@ -1216,6 +1257,7 @@ public partial class MainWindow : Window
             _pressing = false;
             _dragging = true;
             _dragOff = _pos - cur;
+            Say("放我下来！");
             if (_sleeping) WakeUp();
             CancelEat();
             StopPose();
