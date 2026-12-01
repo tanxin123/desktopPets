@@ -19,6 +19,7 @@
                         <NativeMenuItem Header="蚂蚁" CommandParameter="pet:ant" ToggleType="Radio" Click="OnPickAnt" />
                         <NativeMenuItem Header="蜈蚣" CommandParameter="pet:centipede" ToggleType="Radio" Click="OnPickCentipede" />
                         <NativeMenuItem Header="瓢虫" CommandParameter="pet:ladybug" ToggleType="Radio" Click="OnPickLadybug" />
+                        <NativeMenuItem Header="蟋蟀" CommandParameter="pet:cricket" ToggleType="Radio" Click="OnPickCricket" />
                         <NativeMenuItem Header="自定义" CommandParameter="pet:custom" ToggleType="Radio" Click="OnPickCustom" />
                         <NativeMenuItemSeparator />
                         <NativeMenuItem Header="宠物大小">
@@ -87,6 +88,7 @@
                                 <NativeMenuItem Header="蚂蚁" CommandParameter="extra:ant" ToggleType="CheckBox" Click="OnToggleExtra" />
                                 <NativeMenuItem Header="蜈蚣" CommandParameter="extra:centipede" ToggleType="CheckBox" Click="OnToggleExtra" />
                                 <NativeMenuItem Header="瓢虫" CommandParameter="extra:ladybug" ToggleType="CheckBox" Click="OnToggleExtra" />
+                                <NativeMenuItem Header="蟋蟀" CommandParameter="extra:cricket" ToggleType="CheckBox" Click="OnToggleExtra" />
                                 <NativeMenuItem Header="自定义" CommandParameter="extra:custom" ToggleType="CheckBox" Click="OnToggleExtra" />
                             </NativeMenu>
                         </NativeMenuItem>

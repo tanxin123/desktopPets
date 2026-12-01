@@ -105,6 +105,7 @@ public partial class App : Application
     void OnPickAnt(object? sender, EventArgs e) => PickPet("ant");
     void OnPickCentipede(object? sender, EventArgs e) => PickPet("centipede");
     void OnPickLadybug(object? sender, EventArgs e) => PickPet("ladybug");
+    void OnPickCricket(object? sender, EventArgs e) => PickPet("cricket");
     void OnPickCustom(object? sender, EventArgs e) => PickPet("custom");
 
     void PickPet(string pet)
@@ -260,6 +261,7 @@ public partial class App : Application
                 case "pet:ant": item.IsChecked = _settings.Pet == "ant"; break;
                 case "pet:centipede": item.IsChecked = _settings.Pet == "centipede"; break;
                 case "pet:ladybug": item.IsChecked = _settings.Pet == "ladybug"; break;
+                case "pet:cricket": item.IsChecked = _settings.Pet == "cricket"; break;
                 case "pet:custom": item.IsChecked = _settings.Pet == "custom"; break;
                 case "size:small": item.IsChecked = _settings.Size == "small"; break;
                 case "size:medium": item.IsChecked = _settings.Size == "medium"; break;

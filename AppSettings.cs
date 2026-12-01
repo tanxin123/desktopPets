@@ -40,14 +40,14 @@ public sealed class AppSettings
                 if (s != null)
                 {
                     // 非法值一律回退默认
-                    if (s.Pet is not ("spider" or "roach" or "beetle" or "ant" or "centipede" or "ladybug" or "custom")) s.Pet = "spider";
+                    if (s.Pet is not ("spider" or "roach" or "beetle" or "ant" or "centipede" or "ladybug" or "cricket" or "custom")) s.Pet = "spider";
                     if (s.Size is not ("small" or "medium" or "large")) s.Size = "medium";
                     if (s.Speed is not ("slow" or "normal" or "fast")) s.Speed = "normal";
                     if (s.Monitor < 0) s.Monitor = 0;
                     if (s.Language is not ("zh" or "en")) s.Language = "zh";
                     if (s.Skin is not ("default" or "red" or "gold" or "green" or "blue" or "purple")) s.Skin = "default";
                     if (string.IsNullOrWhiteSpace(s.ExitHotkey)) s.ExitHotkey = "Ctrl+Shift+Q";
-                    s.ExtraPets = (s.ExtraPets ?? new()).Where(p => p is "spider" or "roach" or "beetle" or "ant" or "centipede" or "ladybug" or "custom").Distinct().Take(4).ToList();
+                    s.ExtraPets = (s.ExtraPets ?? new()).Where(p => p is "spider" or "roach" or "beetle" or "ant" or "centipede" or "ladybug" or "cricket" or "custom").Distinct().Take(4).ToList();
                     return s;
                 }
             }

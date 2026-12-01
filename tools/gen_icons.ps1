@@ -71,4 +71,13 @@ Save-Icon 'ladybug' {
     $g.DrawLine($pen, 20, 26, 8, 20); $g.DrawLine($pen, 19, 36, 5, 38); $g.DrawLine($pen, 21, 46, 10, 56)
     $g.DrawLine($pen, 44, 26, 56, 20); $g.DrawLine($pen, 45, 36, 59, 38); $g.DrawLine($pen, 43, 46, 54, 56)
 }
+# 蟋蟀：细长身体 + 小头 + 两根长触角 + 6 条腿（后腿粗长）
+Save-Icon 'cricket' {
+    param($g)
+    $g.FillEllipse($brush, 24, 18, 16, 38)
+    $g.FillEllipse($brush, 26, 8, 12, 12)
+    $g.DrawLine($thin, 29, 10, 16, 1); $g.DrawLine($thin, 35, 10, 48, 1)
+    $g.DrawLine($pen, 24, 26, 10, 22); $g.DrawLine($pen, 24, 34, 6, 38); $g.DrawLine($pen, 25, 46, 8, 60)
+    $g.DrawLine($pen, 40, 26, 54, 22); $g.DrawLine($pen, 40, 34, 58, 38); $g.DrawLine($pen, 39, 46, 56, 60)
+}
 'icons saved'

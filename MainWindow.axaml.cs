@@ -69,7 +69,7 @@ public partial class MainWindow : Window
         public ScaleTransform Sc = null!; public double Base;   // 吃的时候逐渐缩小
     }
 
-    readonly Pet _spider, _roach, _beetle, _ant, _centipede, _ladybug, _custom;
+    readonly Pet _spider, _roach, _beetle, _ant, _centipede, _ladybug, _cricket, _custom;
     readonly Dictionary<string, Pet> _pets = new();
     Pet _pet = null!;
     readonly List<Leg> _legs = new();
@@ -175,6 +175,16 @@ public partial class MainWindow : Window
             Out = new Vector[] { new(0.7, -0.7), new(1, 0), new(0.7, 0.7) },
             Rest = new Vector[] { new(38, -30), new(48, 6), new(38, 42) },
         };
+        _cricket = new Pet
+        {
+            View = CricketPet, Body = CricketPet.BodyCanvas, Legs = CricketPet.Legs,
+            AntL = CricketPet.AntennaL, AntR = CricketPet.AntennaR,
+            LenA = 4, LenB = 18, LenC = 22, LenD = 8, Reach = 58, Scale = 1, Lead = 0.6, StepScale = 0.5,
+            HipX = 12, Food = "leaf", FoodScale = 0.8, HitR = 55,
+            HipY = new double[] { -12, 10, 34 },
+            Out = new Vector[] { new(0.7, -0.7), new(1, 0), new(0.7, 0.7) },
+            Rest = new Vector[] { new(38, -28), new(48, 8), new(40, 46) },
+        };
         _custom = new Pet
         {
             View = CustomPet, Body = CustomPet.BodyCanvas, Legs = CustomPet.Legs,
@@ -215,6 +225,7 @@ public partial class MainWindow : Window
         _pets["ant"] = _ant;
         _pets["centipede"] = _centipede;
         _pets["ladybug"] = _ladybug;
+        _pets["cricket"] = _cricket;
         _pets["custom"] = _custom;
 
         foreach (var p in _pets.Values)

@@ -50,8 +50,8 @@ public sealed class SettingsWindow : Window
             panel.Children.Add(c);
         }
 
-        Row("宠物", Combo(new[] { "蜘蛛", "蟑螂", "甲虫", "蚂蚁", "蜈蚣", "瓢虫", "自定义" },
-            new[] { "spider", "roach", "beetle", "ant", "centipede", "ladybug", "custom" }, s.Pet, v => s.Pet = v, "pet"));
+        Row("宠物", Combo(new[] { "蜘蛛", "蟑螂", "甲虫", "蚂蚁", "蜈蚣", "瓢虫", "蟋蟀", "自定义" },
+            new[] { "spider", "roach", "beetle", "ant", "centipede", "ladybug", "cricket", "custom" }, s.Pet, v => s.Pet = v, "pet"));
         Row("大小", Combo(new[] { "小", "中", "大" }, new[] { "small", "medium", "large" }, s.Size, v => s.Size = v, "size"));
         Row("移动速度", Combo(new[] { "慢速", "正常", "快速" }, new[] { "slow", "normal", "fast" }, s.Speed, v => s.Speed = v, "speed"));
         Row("皮肤", Combo(new[] { "默认", "红色", "金色", "绿色", "蓝色", "紫色" },

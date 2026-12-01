@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Spider.Views.CricketView"
+             IsHitTestVisible="False">
+
+    <UserControl.Resources>
+        <RadialGradientBrush x:Key="CrBody" Center="50%,35%" GradientOrigin="40%,25%" RadiusX="80%" RadiusY="80%">
+            <GradientStop Color="#5A4326" Offset="0" />
+            <GradientStop Color="#2E2113" Offset="0.6" />
+            <GradientStop Color="#150E07" Offset="1" />
+        </RadialGradientBrush>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="Line.cr-leg"><Setter Property="StrokeLineCap" Value="Round" /></Style>
+        <Style Selector="Line.cr-a"><Setter Property="StrokeThickness" Value="4" /><Setter Property="Stroke" Value="#2A1D10" /></Style>
+        <Style Selector="Line.cr-b"><Setter Property="StrokeThickness" Value="3.4" /><Setter Property="Stroke" Value="#251A0E" /></Style>
+        <Style Selector="Line.cr-c"><Setter Property="StrokeThickness" Value="2.6" /><Setter Property="Stroke" Value="#201509" /></Style>
+        <Style Selector="Line.cr-d"><Setter Property="StrokeThickness" Value="1.7" /><Setter Property="Stroke" Value="#120C06" /></Style>
+    </UserControl.Styles>
+
+    <Canvas>
+        <!-- 6 条腿：L1~L3 左侧，R1~R3 右侧，每条 4 段 -->
+        <Canvas>
+            <Line x:Name="L1a" Classes="cr-leg cr-a" /><Line x:Name="L1b" Classes="cr-leg cr-b" /><Line x:Name="L1c" Classes="cr-leg cr-c" /><Line x:Name="L1d" Classes="cr-leg cr-d" />
+            <Line x:Name="L2a" Classes="cr-leg cr-a" /><Line x:Name="L2b" Classes="cr-leg cr-b" /><Line x:Name="L2c" Classes="cr-leg cr-c" /><Line x:Name="L2d" Classes="cr-leg cr-d" />
+            <Line x:Name="L3a" Classes="cr-leg cr-a" /><Line x:Name="L3b" Classes="cr-leg cr-b" /><Line x:Name="L3c" Classes="cr-leg cr-c" /><Line x:Name="L3d" Classes="cr-leg cr-d" />
+            <Line x:Name="R1a" Classes="cr-leg cr-a" /><Line x:Name="R1b" Classes="cr-leg cr-b" /><Line x:Name="R1c" Classes="cr-leg cr-c" /><Line x:Name="R1d" Classes="cr-leg cr-d" />
+            <Line x:Name="R2a" Classes="cr-leg cr-a" /><Line x:Name="R2b" Classes="cr-leg cr-b" /><Line x:Name="R2c" Classes="cr-leg cr-c" /><Line x:Name="R2d" Classes="cr-leg cr-d" />
+            <Line x:Name="R3a" Classes="cr-leg cr-a" /><Line x:Name="R3b" Classes="cr-leg cr-b" /><Line x:Name="R3c" Classes="cr-leg cr-c" /><Line x:Name="R3d" Classes="cr-leg cr-d" />
+        </Canvas>
+
+        <!-- 身体：原点 = 前胸与翅膀连接处，头朝 -Y；蟋蟀有两根很长的触角和一对尾须 -->
+        <Canvas x:Name="BodyRoot" Width="0" Height="0">
+            <Canvas x:Name="AntL" Canvas.Left="-4" Canvas.Top="-38" Width="0" Height="0">
+                <Path Stroke="#2A1D10" StrokeThickness="1" StrokeLineCap="Round" Data="M 0,0 Q -10,-18 -22,-34" />
+            </Canvas>
+            <Canvas x:Name="AntR" Canvas.Left="4" Canvas.Top="-38" Width="0" Height="0">
+                <Path Stroke="#2A1D10" StrokeThickness="1" StrokeLineCap="Round" Data="M 0,0 Q 10,-18 22,-34" />
+            </Canvas>
+            <!-- 尾须 -->
+            <Path Stroke="#2A1D10" StrokeThickness="1.4" StrokeLineCap="Round" Data="M -3,64 L -6,76 M 3,64 L 6,76" />
+            <!-- 头 -->
+            <Ellipse Canvas.Left="-9" Canvas.Top="-40" Width="18" Height="20" Fill="#2E2113" Stroke="#0A0704" StrokeThickness="1" />
+            <Ellipse Canvas.Left="-6" Canvas.Top="-34" Width="3" Height="3" Fill="#050302" />
+            <Ellipse Canvas.Left="3" Canvas.Top="-34" Width="3" Height="3" Fill="#050302" />
+            <!-- 翅膀 / 身体 -->
+            <Ellipse Canvas.Left="-15" Canvas.Top="-6" Width="30" Height="72" Fill="{StaticResource CrBody}" Stroke="#0A0704" StrokeThickness="1.3" />
+            <Path Stroke="#0A0704" StrokeThickness="1" Opacity="0.7" Data="M 0,-4 L 0,62 M -7,2 Q -9,30 -5,58 M 7,2 Q 9,30 5,58" />
+            <!-- 前胸 -->
+            <Ellipse Canvas.Left="-13" Canvas.Top="-24" Width="26" Height="22" Fill="{StaticResource CrBody}" Stroke="#0A0704" StrokeThickness="1.2" />
+        </Canvas>
+    </Canvas>
+</UserControl>

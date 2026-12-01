@@ -12,7 +12,7 @@ public static class Loc
     {
         // 托盘菜单
         ["蜘蛛"] = "Spider", ["蟑螂"] = "Cockroach", ["甲虫"] = "Beetle", ["蚂蚁"] = "Ant",
-        ["蜈蚣"] = "Centipede", ["瓢虫"] = "Ladybug", ["自定义"] = "Custom",
+        ["蜈蚣"] = "Centipede", ["瓢虫"] = "Ladybug", ["蟋蟀"] = "Cricket", ["自定义"] = "Custom",
         ["宠物大小"] = "Pet size", ["小"] = "Small", ["中"] = "Medium", ["大"] = "Large",
         ["移动速度"] = "Speed", ["慢速"] = "Slow", ["正常"] = "Normal", ["快速"] = "Fast",
         ["活动范围"] = "Area", ["所有显示器"] = "All monitors",
