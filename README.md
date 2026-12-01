@@ -86,6 +86,9 @@
 | `Monitor` | 0 = 所有显示器，n = 第 n 块（从左到右） | `0` |
 | `ExitHotkey` | 退出快捷键，如 `Ctrl+Alt+Q` | `Ctrl+Shift+Q` |
 | `ExtraPets` | 同时出现的额外宠物列表，如 `["ant", "roach"]`，最多 4 只 | `[]` |
+| `Skin` | 皮肤：`default` / `red` / `gold` / `green` / `blue` / `purple` | `default` |
+| `Language` | 显示语言：`zh` / `en` | `zh` |
+| `PlayMode` | 逗宠物模式 | `false` |
 | `CpuReact` | 随 CPU 占用变速 | `false` |
 | `SoundEnabled` | 音效 | `false` |
 | `AutoCheckUpdate` | 启动后自动检查更新 | `true` |
