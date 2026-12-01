@@ -193,7 +193,33 @@ public partial class App : Application
     void RefreshMenu()
     {
         var menu = TrayIcon.GetIcons(this)?.FirstOrDefault()?.Menu;
-        if (menu != null) Apply(menu);
+        if (menu == null) return;
+        RebuildMonitorMenu(menu);
+        Apply(menu);
+    }
+
+    // “活动范围”子菜单：所有显示器 + 每块实际存在的显示器。数量没变就不动，变了才重建
+    void RebuildMonitorMenu(NativeMenu root)
+    {
+        foreach (var parent in root.Items.OfType<NativeMenuItem>())
+        {
+            var sub = parent.Menu;
+            if (sub == null) continue;
+            var first = sub.Items.OfType<NativeMenuItem>().FirstOrDefault();
+            if (first?.CommandParameter as string != "mon:0") continue;
+            int want = MonitorCount() + 1;
+            if (sub.Items.Count == want) return;
+            sub.Items.Clear();
+            void Add(string header, int n)
+            {
+                var mi = new NativeMenuItem { Header = header, CommandParameter = $"mon:{n}", ToggleType = NativeMenuItemToggleType.Radio };
+                mi.Click += OnPickMonitor;
+                sub.Items.Add(mi);
+            }
+            Add("所有显示器", 0);
+            for (int i = 1; i < want; i++) Add($"显示器 {i}", i);
+            return;
+        }
     }
 
     void Apply(NativeMenu menu)
@@ -216,10 +242,9 @@ public partial class App : Application
                 case "speed:slow": item.IsChecked = _settings.Speed == "slow"; break;
                 case "speed:normal": item.IsChecked = _settings.Speed == "normal"; break;
                 case "speed:fast": item.IsChecked = _settings.Speed == "fast"; break;
-                case "mon:0": item.IsChecked = _settings.Monitor == 0; break;
-                case "mon:1": item.IsChecked = _settings.Monitor == 1; item.IsVisible = MonitorCount() >= 1; break;
-                case "mon:2": item.IsChecked = _settings.Monitor == 2; item.IsVisible = MonitorCount() >= 2; break;
-                case "mon:3": item.IsChecked = _settings.Monitor == 3; item.IsVisible = MonitorCount() >= 3; break;
+                case string k when k.StartsWith("mon:"):
+                    item.IsChecked = int.TryParse(k[4..], out int mi) && _settings.Monitor == mi;
+                    break;
                 case "opt:feeding": item.IsChecked = _settings.FeedingEnabled; break;
                 case "opt:hide": item.IsChecked = _settings.AutoHideFullscreen; break;
                 case "opt:follow": item.IsChecked = _settings.FollowMouse; break;
