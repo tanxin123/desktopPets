@@ -91,6 +91,7 @@ public partial class MainWindow : Window
     bool _opened;
     bool _walking, _dash, _chase, _wasDown;
     bool _crawl, _look;
+    double _perchT;   // 坐在窗口顶边上的剩余时间（秒），大于 0 表示正在“坐”着
     IntPtr _crawlHwnd; int _crawlEdge; double _crawlS, _crawlE;   // 正在沿着爬的窗口、哪条边、起止点相对窗口左 / 上边的偏移
     Vector _statPos = new(-1, -1);   // 上一帧位置，用来累计走过的距离
     double _statSave = 60;           // 距离下次保存统计的秒数
@@ -307,7 +308,7 @@ public partial class MainWindow : Window
     // 清掉抬腿、转头等姿态，开始正式移动前调用
     void StopPose()
     {
-        _look = false; _waveT = 0;
+        _look = false; _waveT = 0; _perchT = 0;   // 任何新的行动都会结束“坐在窗口上”
         foreach (var l in _legs) l.Held = false;
     }
 
@@ -935,9 +936,22 @@ public partial class MainWindow : Window
     }
 
     // 沿窗口边缘爬时，每帧重新读取窗口位置，路线跟着窗口移动；窗口关闭、最小化或变得太小就放弃，重新随机走
-    void UpdateCrawlFollow()
+    void UpdateCrawlFollow(double dt)
     {
         if (_crawlHwnd == IntPtr.Zero) return;
+        if (_perchT > 0)
+        {
+            // 坐在窗口顶边：位置跟着窗口走；被打断、窗口消失或时间到就下来
+            if (_walking || _dash || FollowMouse) { _perchT = 0; _crawlHwnd = IntPtr.Zero; return; }
+            if (!TryWindowRect(_crawlHwnd, out var pr)) { _perchT = 0; _crawlHwnd = IntPtr.Zero; StartRoute(); return; }
+            _perchT -= dt;
+            if (_perchT <= 0) { _crawlHwnd = IntPtr.Zero; StartRoute(); return; }
+            var tgt = new Vector(
+                Math.Clamp(pr.Left + _crawlE, _ax + 30, _ax + _aw - 30),
+                Math.Clamp(pr.Top, _ay + 30, _ay + _ah - 30));
+            _pos += (tgt - _pos) * Math.Min(1, dt * 10);   // 平滑跟随，窗口被快速拖动时稍有延迟
+            return;
+        }
         if (!_crawl || !_walking || _route.Count < 2) { _crawlHwnd = IntPtr.Zero; return; }
         if (!TryWindowRect(_crawlHwnd, out var r)) { _crawlHwnd = IntPtr.Zero; StartRoute(); return; }
         bool horiz = _crawlEdge is 0 or 2;
@@ -993,7 +1007,7 @@ public partial class MainWindow : Window
         if (CheckHidden(now)) { SetInterval(250); _llDown = 0; return; }   // 有全屏应用时整个暂停：不移动、不响应点击，并降到很低的刷新率
         double speed = 0;
 
-        if (_eat == null && _flies.Count == 0 && !_dragging) UpdateCrawlFollow();
+        if (_eat == null && _flies.Count == 0 && !_dragging) UpdateCrawlFollow(dt);
         _chase = !_dash && _eat == null && _flies.Count > 0;
         _follow = FollowMouse && !_dash && _eat == null && _flies.Count == 0;
         if (_sleeping && (_dash || _chase || _follow)) WakeUp();
@@ -1016,7 +1030,13 @@ public partial class MainWindow : Window
                         BeginEat(fly);   // 到达食物：先停下吃一会儿，吃完才消失
                     }
                     else if (_dash) { _dash = false; StartRoute(); }
-                    else if (++_wp >= _route.Count) { if (_crawl && _pet == _spider) SpinWeb(_pos); _walking = false; _crawl = false; }
+                    else if (++_wp >= _route.Count) {
+                        if (_crawl && _pet == _spider) SpinWeb(_pos);
+                        _walking = false;
+                        // 沿窗口顶边爬完：坐在窗口上停一会儿（其他边或屏幕边缘照旧直接停下）
+                        if (_crawl && _crawlHwnd != IntPtr.Zero && _crawlEdge == 0) _perchT = 6 + _rnd.NextDouble() * 6;
+                        _crawl = false;
+                    }
                     else _pause = 0.2 + _rnd.NextDouble() * 0.8;   // 走走停停
                 }
                 else
