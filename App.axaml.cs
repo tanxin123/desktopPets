@@ -224,10 +224,25 @@ public partial class App : Application
         }
     }
 
+    readonly Dictionary<NativeMenuItem, string> _menuZh = new();
+
+    void OnPickLang(object? sender, EventArgs e)
+    {
+        _settings.Language = KeyOf(sender) == "en" ? "en" : "zh";
+        Loc.En = _settings.Language == "en";
+        Commit();   // 保存并刷新菜单，菜单文字立刻切换
+    }
+
     void Apply(NativeMenu menu)
     {
         foreach (var item in menu.Items.OfType<NativeMenuItem>())
         {
+            // 菜单项的中文原文只记一次，之后每次刷新都按当前语言重新翻译
+            if (item.Header is string hs)
+            {
+                if (!_menuZh.TryGetValue(item, out var orig)) _menuZh[item] = orig = hs;
+                item.Header = Loc.T(orig);
+            }
             // 按 CommandParameter 的键值匹配，不依赖显示的中文标题
             switch (item.CommandParameter as string)
             {
@@ -254,6 +269,8 @@ public partial class App : Application
                 case "opt:autoupdate": item.IsChecked = _settings.AutoCheckUpdate; break;
                 case "opt:sound": item.IsChecked = _settings.SoundEnabled; break;
                 case "opt:cpu": item.IsChecked = _settings.CpuReact; break;
+                case "lang:zh": item.IsChecked = _settings.Language == "zh"; break;
+                case "lang:en": item.IsChecked = _settings.Language == "en"; break;
                 case string k when k.StartsWith("extra:"):
                     item.IsChecked = _settings.ExtraPets.Contains(k[6..]);
                     break;
@@ -494,6 +511,7 @@ public partial class App : Application
             win.SetFollow(_settings.FollowMouse);
             SoundFx.Enabled = _settings.SoundEnabled;
             win.SetCpuReact(_settings.CpuReact);
+            Loc.En = _settings.Language == "en";
             _settings.AutoStart = AutoStart.Exists();        // 开机自启以系统里计划任务的实际状态为准
             desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;   // 主窗口关闭就整体退出，不等额外宠物窗口
             desktop.MainWindow = win;
