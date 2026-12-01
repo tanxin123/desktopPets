@@ -260,8 +260,11 @@ public partial class MainWindow : Window
             ApplyArea();
             _opened = true;
             InstallMouseHook();
+            // 缩放（DPI）变化或显示器插拔后，重新铺满虚拟桌面并重算活动范围
+            ScalingChanged += (_, _) => Dispatcher.UIThread.Post(RefitDesktop);
+            if (Screens != null) Screens.Changed += (_, _) => Dispatcher.UIThread.Post(RefitDesktop);
             // 视图本身没有内容尺寸（身体和腿都用绝对坐标画），显式撑满窗口，避免 0×0 导致不渲染
-            foreach (var pp in _pets.Values) { pp.View.Width = _w; pp.View.Height = _h; }
+            ResizeViews();
             MakeClickThrough();
             _pos = new Vector(_ax + _aw / 2, _ay + _ah / 2);
             ResetChain();
@@ -544,6 +547,30 @@ public partial class MainWindow : Window
 
     [StructLayout(LayoutKind.Sequential)]
     struct NativePoint { public int X, Y; }
+
+    // 视图本身没有内容尺寸，显式撑满窗口，避免 0×0 导致不渲染
+    void ResizeViews()
+    {
+        foreach (var pp in _pets.Values) { pp.View.Width = _w; pp.View.Height = _h; }
+    }
+
+    bool _refitting;
+
+    // 重新铺满虚拟桌面：更新原点和缩放、活动范围、视图尺寸，并把宠物拉回范围内；用标志挡住设置位置时触发的重入
+    void RefitDesktop()
+    {
+        if (!_opened || _refitting) return;
+        _refitting = true;
+        try
+        {
+            FitToAllScreens();
+            ApplyArea();
+            ResizeViews();
+            _pos = new Vector(Math.Clamp(_pos.X, _ax, _ax + _aw), Math.Clamp(_pos.Y, _ay, _ay + _ah));
+            if (!_dragging && _eat == null && _flies.Count == 0 && !FollowMouse) StartRoute();   // 旧路线可能已在范围外
+        }
+        finally { _refitting = false; }
+    }
 
     // 窗口铺满所有显示器组成的虚拟桌面
     void FitToAllScreens()
