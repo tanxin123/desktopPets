@@ -251,7 +251,7 @@ public partial class MainWindow : Window
             CornerRadius = new CornerRadius(8), Padding = new Thickness(8, 3), IsVisible = false, IsHitTestVisible = false,
         };
         Stage.Children.Add(_bubble);
-        Closed += (_, _) => Stats.Cur.Save();   // 退出时保存统计
+        Closed += (_, _) => { RemoveMouseHook(); Stats.Cur.Save(); };   // 退出时卸载钩子并保存统计
         SetPet("spider");
 
         Opened += (_, _) =>
@@ -259,6 +259,7 @@ public partial class MainWindow : Window
             FitToAllScreens();
             ApplyArea();
             _opened = true;
+            InstallMouseHook();
             // 视图本身没有内容尺寸（身体和腿都用绝对坐标画），显式撑满窗口，避免 0×0 导致不渲染
             foreach (var pp in _pets.Values) { pp.View.Width = _w; pp.View.Height = _h; }
             MakeClickThrough();
@@ -575,11 +576,50 @@ public partial class MainWindow : Window
         SetWindowLongPtr(h, GWL_EXSTYLE, new IntPtr(ex | WS_EX_TRANSPARENT | WS_EX_LAYERED | WS_EX_TOOLWINDOW | 0x08000000L));   // 0x08000000 = WS_EX_NOACTIVATE，接收点击时也不抢焦点
     }
 
+    // ───────── 低级鼠标钩子：只记录“左键按下”和位置，下一帧由 PollInput 处理，避免很短的点击漏在两次轮询之间 ─────────
+    delegate IntPtr LlProc(int code, IntPtr wParam, IntPtr lParam);
+    [DllImport("user32.dll", SetLastError = true)] static extern IntPtr SetWindowsHookEx(int id, LlProc cb, IntPtr hMod, uint threadId);
+    [DllImport("user32.dll")] static extern bool UnhookWindowsHookEx(IntPtr hook);
+    [DllImport("user32.dll")] static extern IntPtr CallNextHookEx(IntPtr hook, int code, IntPtr wParam, IntPtr lParam);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern IntPtr GetModuleHandle(string? name);
+
+    LlProc? _llProc;     // 委托要一直被字段引用，否则会被回收导致崩溃
+    IntPtr _llHook;
+    int _llDown, _llX, _llY;
+
+    void InstallMouseHook()
+    {
+        if (_llHook != IntPtr.Zero) return;
+        try
+        {
+            _llProc = (code, w, l) =>
+            {
+                if (code >= 0 && w.ToInt32() == 0x0201)   // WM_LBUTTONDOWN
+                {
+                    _llX = Marshal.ReadInt32(l); _llY = Marshal.ReadInt32(l, 4);
+                    System.Threading.Volatile.Write(ref _llDown, 1);
+                }
+                return CallNextHookEx(_llHook, code, w, l);
+            };
+            _llHook = SetWindowsHookEx(14, _llProc, GetModuleHandle(null), 0);   // 14 = WH_MOUSE_LL；失败就保持纯轮询
+        }
+        catch { _llHook = IntPtr.Zero; }
+    }
+
+    void RemoveMouseHook()
+    {
+        if (_llHook == IntPtr.Zero) return;
+        try { UnhookWindowsHookEx(_llHook); } catch { }
+        _llHook = IntPtr.Zero;
+    }
+
     // 每帧轮询：点宠物 -> 冲刺；点别处 -> 放一只苍蝇；Ctrl+Shift+Q -> 退出
     void PollInput(double dt)
     {
-        bool down = (GetAsyncKeyState(0x01) & 0x8000) != 0;
+        bool latched = System.Threading.Interlocked.Exchange(ref _llDown, 0) == 1;   // 钩子捕获到、但可能已经松开的点击
+        bool down = (GetAsyncKeyState(0x01) & 0x8000) != 0 || latched;
         bool have = GetCursorPos(out var c), near = false;
+        if (latched) { c.X = _llX; c.Y = _llY; have = true; }   // 这一帧按点击发生时的位置判定
         Vector cur = default;
         if (have)
         {
@@ -922,7 +962,7 @@ public partial class MainWindow : Window
     {
         double now = _clock.Elapsed.TotalSeconds, dt = Math.Min(now - _last, 0.05);
         _last = now;
-        if (CheckHidden(now)) { SetInterval(250); return; }   // 有全屏应用时整个暂停：不移动、不响应点击，并降到很低的刷新率
+        if (CheckHidden(now)) { SetInterval(250); _llDown = 0; return; }   // 有全屏应用时整个暂停：不移动、不响应点击，并降到很低的刷新率
         double speed = 0;
 
         if (_eat == null && _flies.Count == 0 && !_dragging) UpdateCrawlFollow();
